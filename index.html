@@ -317,7 +317,7 @@
             <p>Escríbenos, cuéntanos qué necesitas y te respondemos.</p>
           </div>
           <div class="stub">
-            <a class="btn btn-dark" href="mailto:alfonsodiaz003@gmail.com">Escríbenos</a>
+            <a class="btn btn-dark" href="mailto:zaidsmart.dev@gmail.com">Escríbenos</a>
             <a class="link" href="https://github.com/Zaid-Smart" target="_blank" rel="noopener">Ver nuestro GitHub</a>
             <div class="barcode" aria-hidden="true"></div>
             <small>Válido para cualquier idea</small>
@@ -331,7 +331,7 @@
 <footer>
   <div class="wrap foot">
     <a href="#top" class="brand"><img src="logo.png" alt="" width="28" height="28" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://github.com/Zaid-Smart.png?size=64'}else{this.remove()}">ZaidSmart</a>
-    <p>© <span id="year"></span> ZaidSmart. Fundada por <a href="https://github.com/Diaz003" target="_blank" rel="noopener">Zaid</a>.</p>
+    <p>© <span id="year"></span> ZaidSmart. Fundada por Zaid.</p>
   </div>
 </footer>
 
@@ -358,14 +358,14 @@ const PROYECTOS = [
     estado: "EN DESARROLLO",
     color: "ambar",
     ficha: {
-      texto: "Muévete por tu ciudad sin esperar a ciegas. Mira dónde está tu bus en tiempo real, compra el billete desde el móvil y avisa a los demás si hay retrasos.",
+      texto: "Muévete por tu ciudad sin esperar a ciegas. Mira cuándo pasa tu bus, sigue en directo los que comparten otros pasajeros y avisa a los demás si hay un desvío. Gratis y sin registrarte para mirar.",
       funciones: [
-        ["Mapa en directo", "Buses, trenes y taxis en el mapa, en tiempo real."],
-        ["Billetes en el móvil", "Compra y guarda tus billetes sin hacer cola."],
-        ["Avisos de la comunidad", "Retrasos e incidencias contados por quien está en la parada."],
-        ["Panel para conductores", "Los conductores comparten su posición con un toque."],
+        ["Buses en directo", "Quien va a bordo comparte dónde va el bus y quien espera lo ve en el mapa."],
+        ["Horarios oficiales", "Próximas salidas y horario de cada línea, sacados de la fuente oficial."],
+        ["Avisos de la comunidad", "Desvíos y retrasos contados por quien está en la parada o en el bus."],
+        ["Aviso al bajar", "Elige tu parada y el móvil te avisa antes de llegar."],
       ],
-      tecnologias: ["Android", "Java", "Firebase", "Google Maps"],
+      tecnologias: ["Android", "Kotlin", "Firebase", "MapLibre", "OpenStreetMap"],
       demo: "zaidmove",
     },
   },
@@ -409,14 +409,14 @@ const PROYECTOS = [
       <div class="status"><span>9:41</span>
         <svg width="44" height="12" viewBox="0 0 44 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#e8edff"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#e8edff"/><rect x="10" y="2" width="3" height="10" rx="1" fill="#e8edff"/><rect x="20" y="1" width="19" height="10" rx="3" fill="none" stroke="#e8edff" stroke-width="1.5"/><rect x="22.5" y="3.5" width="12" height="5" rx="1.5" fill="#e8edff"/><rect x="40.5" y="4" width="2" height="4" rx="1" fill="#e8edff"/></svg>
       </div>
-      <div class="search"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="#9aa6cf" stroke-width="2"/><path d="M11 11l4 4" stroke="#9aa6cf" stroke-width="2" stroke-linecap="round"/></svg>¿A dónde vas?</div>
+      <div class="search"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="7" cy="7" r="5" fill="none" stroke="#9aa6cf" stroke-width="2"/><path d="M11 11l4 4" stroke="#9aa6cf" stroke-width="2" stroke-linecap="round"/></svg>¿Adónde vas?</div>
       <div class="sheet"><div class="grab"></div>
         <div class="eta"><span class="badge c-a">3</span>
           <div class="eta-text"><b>Hacia Centro</b><small>Parada Plaza Mayor</small></div>
           <div class="eta-min"><small>Llega en</small><b>4 min</b></div>
         </div>
         <div class="alert">Retraso de 2 min avisado por la comunidad</div>
-        <div class="buy">Comprar billete</div>
+        <div class="buy">Estoy en el bus</div>
       </div>
     </div></div>`;
 

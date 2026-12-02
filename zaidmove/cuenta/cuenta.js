@@ -1,10 +1,9 @@
 // Los enlaces de los correos de la cuenta de ZaidMove (verificar el correo y cambiar la contraseña), con el SDK web de Firebase.
-// Firebase añade al enlace: mode (qué hacer), oobCode (el código de un solo uso) y apiKey (la clave pública del proyecto).
-// No se guarda nada y no se enseña el correo de nadie.
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {
-  getAuth, applyActionCode, verifyPasswordResetCode, confirmPasswordReset
-} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+// Con los correos de siempre, el enlace lleva a la página de Firebase y su botón «Continuar» a esta página sin código: se dice «¡Listo!».
+// Con la URL de acción personalizada (si Firebase la deja poner), el enlace llega aquí con: mode (qué hacer), oobCode (el código de un
+// solo uso) y apiKey (la clave pública del proyecto).
+// No se guarda nada y no se enseña el correo de nadie. El SDK solo se descarga si hay algo que comprobar con Firebase.
+const SDK = 'https://www.gstatic.com/firebasejs/10.14.1/';
 
 // El identificador de la app en Android: el botón «Abrir ZaidMove» abre la app con él. Cámbialo aquí si cambia al publicarla.
 const APP_PACKAGE = 'com.example.zaidmove';
@@ -19,7 +18,7 @@ const esAndroid = /android/i.test(navigator.userAgent);
 // Un enlace «intent:» abre la pantalla principal de la app si está instalada (Chrome lo permite al tocarlo).
 const abrirApp = `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${APP_PACKAGE};end`;
 
-/** Enseña un solo estado (espera, verificado, clave, clave-hecha o error) y deja el foco en su título. */
+/** Enseña un solo estado (espera, listo, verificado, clave, clave-hecha o error) y deja el foco en su título. */
 function mostrar(id) {
   document.querySelectorAll('.estado').forEach((estado) => { estado.hidden = estado.id !== id; });
   const titulo = $(id).querySelector('h1');
@@ -36,7 +35,7 @@ const FALLOS = {
   'auth/network-request-failed': ['Sin conexión', 'Comprueba tu conexión e inténtalo otra vez.'],
   'auth/too-many-requests': ['Demasiados intentos', 'Espera un poco e inténtalo otra vez.'],
   incompleto: ['Enlace incompleto', 'Ábrelo otra vez desde el correo.'],
-  modo: ['Enlace no válido', 'No podemos abrirlo aquí. Pide otro desde la app.']
+  modo: ['Enlace no válido', 'No se puede abrir. Pide otro en la app.']
 };
 
 function fallo(codigo) {
@@ -60,18 +59,18 @@ function prepararBotones() {
   });
 }
 
-async function verificarCorreo(auth) {
+async function verificarCorreo(sdk, auth) {
   try {
-    await applyActionCode(auth, code);
+    await sdk.applyActionCode(auth, code);
     mostrar('verificado');
   } catch (error) {
     fallo(error.code);
   }
 }
 
-async function cambiarContrasena(auth) {
+async function cambiarContrasena(sdk, auth) {
   try {
-    await verifyPasswordResetCode(auth, code); // el correo de la cuenta no se enseña
+    await sdk.verifyPasswordResetCode(auth, code); // el correo de la cuenta no se enseña
   } catch (error) {
     fallo(error.code);
     return;
@@ -98,7 +97,7 @@ async function cambiarContrasena(auth) {
     }
     guardar.disabled = true;
     try {
-      await confirmPasswordReset(auth, code, campo.value);
+      await sdk.confirmPasswordReset(auth, code, campo.value);
       campo.value = '';
       mostrar('clave-hecha');
     } catch (error) {
@@ -114,8 +113,14 @@ async function cambiarContrasena(auth) {
   });
 }
 
-function empezar() {
+async function empezar() {
   prepararBotones();
+  // Sin código ni orden: es el botón «Continuar» de la página de Firebase (que ya verificó el correo o cambió la contraseña) o
+  // alguien que abre la página sin más. No hay nada que comprobar: se dice que está listo y se ofrece abrir la app.
+  if (!mode && !code) {
+    mostrar('listo');
+    return;
+  }
   // Un enlace sin lo que Firebase añade (o con cosas raras) no se intenta.
   const bien = /^[A-Za-z0-9_-]{8,512}$/.test(code) && /^[A-Za-z0-9_-]{20,80}$/.test(apiKey);
   if (!mode || !bien) {
@@ -126,12 +131,20 @@ function empezar() {
     fallo('modo');
     return;
   }
-  const app = initializeApp({ apiKey });
-  const auth = getAuth(app);
-  /* PRUEBAS_EMULADOR */
   mostrar('espera');
-  if (mode === 'verifyEmail') verificarCorreo(auth);
-  else cambiarContrasena(auth);
+  let sdk;
+  let auth;
+  try {
+    const [{ initializeApp }, firebaseAuth] = await Promise.all([import(`${SDK}firebase-app.js`), import(`${SDK}firebase-auth.js`)]);
+    sdk = firebaseAuth;
+    auth = sdk.getAuth(initializeApp({ apiKey }));
+    /* PRUEBAS_EMULADOR */
+  } catch (error) {
+    fallo('auth/network-request-failed');
+    return;
+  }
+  if (mode === 'verifyEmail') verificarCorreo(sdk, auth);
+  else cambiarContrasena(sdk, auth);
 }
 
 $('reintentar').addEventListener('click', () => location.reload());

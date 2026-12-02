@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Cambia tu contraseña de ZaidMove</title>
+<style>
+  @media (prefers-color-scheme: dark) {
+    .fondo { background: #111413 !important; }
+    .tarjeta { background: #1D201F !important; }
+    .titulo, .marca { color: #E1E3E0 !important; }
+    .texto { color: #BFC9C2 !important; }
+    .boton { background: #B1CCBE !important; color: #0A1F16 !important; }
+    .enlace { color: #B1CCBE !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;">
+<!-- Plantilla de «restablecer contraseña»: %LINK% lo pone Firebase. Todo el estilo va en línea: los correos no aceptan hojas de estilo. -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="fondo" style="background:#F7FAF7;">
+  <tr>
+    <td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="tarjeta" style="max-width:440px;background:#EBEFEC;border-radius:24px;">
+        <tr>
+          <td style="padding:28px 28px 8px 28px;font-family:Roboto,'Segoe UI',Arial,sans-serif;">
+            <div class="marca" style="font-size:18px;font-weight:600;color:#191C1B;">ZaidMove</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:8px 28px 0 28px;font-family:Roboto,'Segoe UI',Arial,sans-serif;">
+            <h1 class="titulo" style="margin:0 0 8px 0;font-size:26px;line-height:1.25;font-weight:600;color:#191C1B;">Cambia tu contraseña</h1>
+            <p class="texto" style="margin:0 0 24px 0;font-size:16px;line-height:1.5;color:#3F4945;">Pulsa el botón y elige una nueva.</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:0 28px;">
+            <!-- Botón grande. El enlace del botón es el de Firebase. -->
+            <a href="%LINK%" class="boton" style="display:block;text-align:center;background:#4B6358;color:#FFFFFF;font-family:Roboto,'Segoe UI',Arial,sans-serif;font-size:17px;font-weight:600;line-height:56px;height:56px;border-radius:28px;text-decoration:none;">Cambiar contraseña</a>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px 28px 8px 28px;font-family:Roboto,'Segoe UI',Arial,sans-serif;">
+            <p class="texto" style="margin:0 0 16px 0;font-size:14px;line-height:1.5;color:#3F4945;">El enlace solo sirve una vez. ¿No lo pediste? Ignora este correo: tu contraseña no cambia.</p>
+            <p class="texto" style="margin:0 0 4px 0;font-size:13px;line-height:1.5;color:#6F7973;">¿No funciona el botón? Copia este enlace en el navegador:</p>
+            <p style="margin:0 0 20px 0;font-size:13px;line-height:1.4;word-break:break-all;"><a href="%LINK%" class="enlace" style="color:#4B6358;">%LINK%</a></p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

@@ -1,0 +1,17 @@
+Textos para las plantillas de Firebase (Authentication > Templates), en español.
+
+Nombre del remitente (las dos plantillas)
+    ZaidMove
+
+Asunto de «Verificación de la dirección de correo electrónico»
+    Verifica tu correo en ZaidMove
+
+Asunto de «Restablecer contraseña»
+    Cambia tu contraseña de ZaidMove
+
+Mensaje de «Restablecer contraseña» (es la única plantilla cuyo mensaje deja cambiar Firebase)
+    El contenido de restablecer-contrasena.html (con botón) o, si el cuadro no acepta HTML, el de restablecer-contrasena.txt.
+    %LINK% es el enlace que pone Firebase; no lo cambies.
+
+El mensaje de «Verificación de la dirección de correo electrónico» no se puede editar: sale con el texto de Firebase (solo cambian el
+asunto y el nombre del remitente). Lo que ve la persona al pulsar el enlace es la página nueva, que sí es de ZaidMove.

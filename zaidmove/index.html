@@ -104,12 +104,21 @@
   .busca input { width: 100%; min-height: 50px; padding: 10px 16px 10px 46px; border: 0; border-radius: 12px; background: #1a2b37; color: var(--text); font: 500 17.5px/1.2 var(--body); -webkit-appearance: none; appearance: none; }
   .busca input::placeholder { color: var(--muted); opacity: 1; }
   .busca input::-webkit-search-cancel-button { display: none; }
+  .busca { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .b-cerca { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 16px 0 13px; border: 0; border-radius: 12px; background: var(--mar); color: #0e1b26; font: 700 17px/1 var(--body); white-space: nowrap; cursor: pointer; }
+  .b-cerca svg { width: 22px; height: 22px; fill: currentColor; } .b-cerca:disabled { cursor: default; opacity: .8; }
+  @media (max-width: 479px) { .busca { grid-template-columns: minmax(0, 1fr); } }
+  /* la parada que se mira: arriba del tablero, y se puede guardar para la próxima visita */
+  .mia { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 12px; padding: 4px 6px 4px 14px; border-radius: 12px; background: #1a2b37; }
+  .mia b { min-width: 0; font: 700 17.5px/1.2 var(--body); overflow-wrap: anywhere; } .mia small { display: block; font-size: 15px; font-weight: 500; color: var(--muted); }
+  .mia button { flex: none; min-height: 44px; padding: 0 10px; border: 0; background: none; color: var(--mar); font: 700 16.5px/1.2 var(--body); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; }
   .busca > svg { position: absolute; left: 13px; top: 13px; width: 24px; height: 24px; fill: var(--muted); pointer-events: none; }
   .bp-res { list-style: none; }
   .bp-res:not(:empty) { margin-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
   .bp-res li { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 10px; }
   .bp-res .ir { flex: 1; min-width: 0; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; text-align: left; font: 600 16.5px/1.2 var(--body); cursor: pointer; }
   @media (hover: hover) { .bp-res .ir:hover { background: #1a2b37; } }
+  .bp-m { flex: none; padding-right: 10px; color: var(--muted); font-size: 16px; font-weight: 600; }
   .bp-l { display: flex; gap: 5px; flex: none; }
   .bp-l .ln { height: 26px; min-width: 36px; font-size: 15px; }
   .bp-res .vacio { padding: 8px 10px; color: var(--muted); font-size: 16px; }
@@ -301,7 +310,7 @@
   .dn-iz p { max-width: 24ch; }
   .dn-de h3 { font-size: clamp(27px, 2.4vw, 44px); line-height: .98; }
   .dn-de small { font-size: 15.5px; line-height: 1.4; font-weight: 500; }
-  .wid { width: min(100%, 470px); aspect-ratio: 1080 / 700; border-radius: 26px; overflow: hidden; }
+  .wid { width: min(100%, clamp(280px, 19.4vw, 372px)); aspect-ratio: 1080 / 1445; border-radius: 26px; overflow: hidden; }
   .wid img { width: 100%; height: 100%; object-fit: cover; }
   .dn .phone { box-shadow: 0 0 0 10px #06080c, 0 0 0 11.5px #3b4552; }
   .dn-t { position: absolute; z-index: 4; top: 0; bottom: 0; left: var(--x); width: 0; cursor: ew-resize; }
@@ -318,8 +327,11 @@
   .pr-in { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: end; gap: 36px clamp(32px, 6vw, 120px); }
   #probar h2 { font-size: clamp(50px, 8.4vw, 156px); line-height: .88; }
   #probar p { font-size: clamp(18px, 1.4vw, 23px); font-weight: 500; line-height: 1.38; max-width: 36ch; text-wrap: pretty; }
-  #probar .correo { display: block; margin-top: 22px; }
-  #probar .actions { margin-top: 20px; }
+  .av { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; max-width: 620px; margin-top: 24px; }
+  .av input { width: 100%; min-height: 58px; padding: 10px 18px; border: 2.5px solid #0e1b26; border-radius: 14px; background: #fff; color: #0e1b26; font: 600 19px/1.2 var(--body); -webkit-appearance: none; appearance: none; }
+  .av input::placeholder { color: #5c6b75; opacity: 1; } .av input[aria-invalid="true"] { border-color: #b3260b; } .av .av-web { display: none; } .av .btn { min-height: 58px; }
+  #probar .av-n { max-width: 46ch; margin-top: 12px; font-size: 17px; outline: none; } #probar .av-n.mal { font-weight: 700; color: #8f1d06; } #probar .av-n.hecho { margin-top: 22px; font: 900 clamp(28px, 2.6vw, 44px)/1.05 var(--display); letter-spacing: -.02em; max-width: 18ch; }
+  @media (max-width: 479px) { .av { grid-template-columns: minmax(0, 1fr); } }
   #probar .gm { margin-top: 18px; font-size: 17px; }
   #probar .gm a { font-weight: 700; text-underline-offset: 3px; }
   .foot-2 { flex-basis: 100%; max-width: 100ch; font-size: 14.5px; line-height: 1.45; }
@@ -499,14 +511,14 @@
       </svg>
       <div class="demo hero-demo" id="demo">
         <div class="phone">
-          <div class="slide on" role="img" aria-label="Mapa de ZaidMove con un autobús de la línea L1 avanzando por la calle" data-dur="15800" data-nota="Grabación de la app. El bus es simulado.">
-            <video muted loop playsinline preload="none" poster="../capturas/zaidmove/bus-poster.webp" data-fin="15.3" data-src="../capturas/zaidmove/bus.mp4" style="background:url(../capturas/zaidmove/bus-poster.webp) 0 0/100% 100%"></video>
+          <div class="slide on" role="img" aria-label="Mapa de ZaidMove: un autobús de la línea L7 rodea una rotonda y llega a la parada Valdés - Hospital" data-dur="26300" data-nota="Grabación de la app. El bus es simulado.">
+            <video muted loop playsinline preload="none" poster="../capturas/zaidmove/bus-poster.webp" data-src="../capturas/zaidmove/bus.mp4" style="background:url(../capturas/zaidmove/bus-poster.webp) 0 0/100% 100%"></video>
           </div>
-          <div class="slide" aria-hidden="true" role="img" aria-label="Se escribe «paseo» en el buscador, se elige el Centro Comercial El Paseo y la app propone cuatro viajes con su línea, los minutos andando y dónde bajar" data-dur="14300" data-nota="Grabación de la app.">
-            <video muted loop playsinline preload="none" data-poster="../capturas/zaidmove/buscar-poster.webp" data-ini="0.3" data-fin="14.6" data-src="../capturas/zaidmove/buscar.mp4"></video>
+          <div class="slide" aria-hidden="true" role="img" aria-label="Se escribe «paseo» en el buscador, se elige el Centro Comercial El Paseo y la app propone cuatro viajes con su línea, los minutos andando y dónde bajar" data-dur="9200" data-nota="Grabación de la app.">
+            <video muted loop playsinline preload="none" data-poster="../capturas/zaidmove/buscar-poster.webp" data-src="../capturas/zaidmove/buscar.mp4"></video>
           </div>
-          <div class="slide" aria-hidden="true" role="img" aria-label="La lista de las siete líneas de El Puerto y la ficha de la línea L3 con su horario y sus paradas" data-dur="21000" data-nota="Grabación de la app.">
-            <video muted loop playsinline preload="none" data-poster="../capturas/zaidmove/lineas-poster.webp" data-ini="0.3" data-fin="21.2" data-src="../capturas/zaidmove/lineas.mp4"></video>
+          <div class="slide" aria-hidden="true" role="img" aria-label="La lista de las siete líneas de El Puerto y la ficha de la línea L3 con su horario y sus paradas" data-dur="17100" data-nota="Grabación de la app.">
+            <video muted loop playsinline preload="none" data-poster="../capturas/zaidmove/lineas-poster.webp" data-src="../capturas/zaidmove/lineas.mp4"></video>
           </div>
         </div>
         <div class="dnav" role="group" aria-label="Pantallas de la app">
@@ -561,6 +573,7 @@
             <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lupa"/></svg>
             <label class="sr-only" for="bp">Busca tu parada</label>
             <input id="bp" type="search" placeholder="Busca tu parada" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+            <button type="button" class="b-cerca" id="b-cerca"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg><span>Cerca de mí</span></button>
           </div>
           <ul class="bp-res" id="bp-res" aria-live="polite"></ul>
           <div id="lx-card" role="tabpanel" aria-label="Próximas salidas"></div>
@@ -631,7 +644,7 @@
           <span class="vs-vs" aria-hidden="true">VS</span>
           <div class="vs-lado vs-b">
             <p class="vs-quien">ZaidMove</p>
-            <div class="phone" role="img" aria-label="Ficha de la línea L3 de la app: sus próximas salidas, su horario de hoy y sus paradas"><img src="../capturas/zaidmove/lineas-poster.webp" alt="" width="540" height="1200" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../capturas/zaidmove/lineas.mp4" data-ini="0.3" data-fin="21.2" width="540" height="1200"></video></div>
+            <div class="phone" role="img" aria-label="Ficha de la línea L3 de la app: sus próximas salidas, su horario de hoy y sus paradas"><img src="../capturas/zaidmove/lineas-poster.webp" alt="" width="540" height="1200" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../capturas/zaidmove/lineas.mp4" width="540" height="1200"></video></div>
             <p class="cp-cap">Grabación de la app</p>
             <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Ves las próximas salidas.</p></div></div>
           </div>
@@ -647,7 +660,7 @@
           <span class="vs-vs" aria-hidden="true">VS</span>
           <div class="vs-lado vs-b">
             <p class="vs-quien">ZaidMove</p>
-            <div class="phone"><img src="../capturas/zaidmove/parada.webp" alt="Ficha de la parada Valdés - Hospital: a 2 metros, un minuto andando, con el botón «Cómo llegar a pie» y las líneas que pasan" width="540" height="1200" loading="lazy" decoding="async"></div>
+            <div class="phone"><img src="../capturas/zaidmove/parada.webp" alt="Ficha de la parada Valdés - Hospital: a 136 metros, 3 minutos andando, con el botón «Cómo llegar a pie» y las líneas que pasan" width="540" height="1200" loading="lazy" decoding="async"></div>
             <p class="cp-cap">Captura de la app</p>
             <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Te enseña las paradas cercanas.</p></div></div>
           </div>
@@ -663,7 +676,7 @@
           <span class="vs-vs" aria-hidden="true">VS</span>
           <div class="vs-lado vs-b">
             <p class="vs-quien">ZaidMove</p>
-            <div class="phone" role="img" aria-label="Se escribe «paseo» en el buscador, se elige el Centro Comercial El Paseo y la app propone cuatro viajes, con su línea, los minutos andando y dónde bajar"><img src="../capturas/zaidmove/buscar-poster.webp" alt="" width="540" height="1200" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../capturas/zaidmove/buscar.mp4" data-ini="0.3" data-fin="14.6" width="540" height="1200"></video></div>
+            <div class="phone" role="img" aria-label="Se escribe «paseo» en el buscador, se elige el Centro Comercial El Paseo y la app propone cuatro viajes, con su línea, los minutos andando y dónde bajar"><img src="../capturas/zaidmove/buscar-poster.webp" alt="" width="540" height="1200" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../capturas/zaidmove/buscar.mp4" width="540" height="1200"></video></div>
             <p class="cp-cap">Grabación de la app</p>
             <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Te propone el viaje completo.</p></div></div>
           </div>
@@ -695,13 +708,13 @@
           <span class="vs-vs" aria-hidden="true">VS</span>
           <div class="vs-lado vs-b">
             <p class="vs-quien">ZaidMove</p>
-            <div class="phone" role="img" aria-label="Mapa de ZaidMove con un autobús de la línea L1 avanzando por la calle y, debajo, «Cerca de ti» con los minutos que faltan"><img src="../capturas/zaidmove/bus-poster.webp" alt="" width="540" height="1200" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../capturas/zaidmove/bus.mp4" data-fin="15.3" width="540" height="1200"></video></div>
+            <div class="phone" role="img" aria-label="Mapa de ZaidMove: un autobús de la línea L7 rodea una rotonda y llega a la parada Valdés - Hospital; debajo, «Cerca de ti» dice «Ahora»"><img src="../capturas/zaidmove/bus-poster.webp" alt="" width="540" height="1200" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../capturas/zaidmove/bus.mp4" width="540" height="1200"></video></div>
             <p class="cp-cap"><span class="nw">Grabación de la app</span> <span class="nw">(bus simulado)</span></p>
             <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Ves el bus de quien lo comparte.</p></div><div class="vs-fila"><span class="cp-est est-cam">En camino</span><p class="vs-txt">GPS de los conductores.</p></div></div>
           </div>
         </article>
       </div>
-      <div class="cmp-pie"><p class="fuente">Las páginas son el <a href="https://bus.elpuertodesantamaria.es/pdf/2026/Horarios_Invierno_2026.pdf" target="_blank" rel="noopener">horario oficial</a> de Puerto Bus, sin tocar nada; ZaidMove usa sus datos. «En camino» quiere decir que todavía no existe.</p></div>
+      <div class="cmp-pie"><p class="fuente">Las páginas son el <a href="https://bus.elpuertodesantamaria.es/pdf/2026/Horarios_Invierno_2026.pdf" target="_blank" rel="noopener">horario oficial</a> de Puerto Bus, sin tocar nada; ZaidMove usa sus datos. «En camino» quiere decir que todavía no se puede usar.</p></div>
       </div>
 
       <div class="cmp-modo" id="cmp-rb">
@@ -719,7 +732,7 @@
           <span class="vs-vs" aria-hidden="true">VS</span>
           <div class="vs-lado vs-b">
             <p class="vs-quien">ZaidMove</p>
-            <div class="phone"><img src="../capturas/zaidmove/bus-poster.webp" alt="Mapa de ZaidMove con un autobús de la línea L1 en la calle y, debajo, «Cerca de ti» con los minutos que faltan" width="540" height="1200" loading="lazy" decoding="async"></div>
+            <div class="phone"><img src="../capturas/zaidmove/bus-poster.webp" alt="Mapa de ZaidMove con un autobús de la línea L7 junto a una rotonda y, debajo, «Cerca de ti» con la parada y el aviso «Ahora»" width="540" height="1200" loading="lazy" decoding="async"></div>
             <p class="cp-cap"><span class="nw">Captura de la app</span> <span class="nw">(bus simulado)</span></p>
             <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-man">Solo con pasajeros</span><p class="vs-txt">Ves el bus de quien lo comparte.</p></div><div class="vs-fila"><span class="cp-est est-cam">En camino</span><p class="vs-txt">GPS de los conductores.</p></div></div>
           </div>
@@ -735,7 +748,7 @@
           <span class="vs-vs" aria-hidden="true">VS</span>
           <div class="vs-lado vs-b">
             <p class="vs-quien">ZaidMove</p>
-            <div class="phone"><img src="../capturas/zaidmove/parada.webp" alt="Ficha de la parada Valdés - Hospital de ZaidMove: a 2 metros, un minuto andando, con «Cómo llegar a pie» y las líneas que pasan" width="540" height="1200" loading="lazy" decoding="async"></div>
+            <div class="phone"><img src="../capturas/zaidmove/parada.webp" alt="Ficha de la parada Valdés - Hospital de ZaidMove: a 136 metros, 3 minutos andando, con «Cómo llegar a pie» y las líneas que pasan" width="540" height="1200" loading="lazy" decoding="async"></div>
             <p class="cp-cap">Captura de la app</p>
             <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-man">Parcial</span><p class="vs-txt">Cada cuánto pasa; minutos solo en directo.</p></div><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Minutos andando hasta la parada.</p></div></div>
           </div>
@@ -776,7 +789,7 @@
       <div class="cmp-pie"><p class="fuente">Las capturas de Rotabus las hicimos nosotros. No tenemos relación con Rotabus ni con su empresa, Ingenia Sistemas Avanzados. ¿Algo no es correcto? <a href="../index.html#contacto">Escríbenos</a> y lo corregimos.</p>
       <details class="hc cr-como">
         <summary><span class="t-abrir">Cómo lo probamos</span><span class="t-cerrar">Ocultar cómo lo probamos</span></summary>
-        <p class="cr-lista">El 23 de diciembre de 2026, con Rotabus 1.5.3 (Google Play) y la versión de desarrollo de ZaidMove, en un emulador de Android con la ubicación simulada, cada app en su ciudad. Es una sola prueba, de un solo día: a ti te puede salir otra cosa. No probamos los avisos ni los favoritos.</p>
+        <p class="cr-lista">Rotabus 1.5.3 (Google Play), el 23 de diciembre de 2026, y la versión de desarrollo de ZaidMove, el 25. Las dos en un emulador de Android con la ubicación simulada, cada app en su ciudad. Es una sola prueba, de un solo día: a ti te puede salir otra cosa. No probamos los avisos ni los favoritos.</p>
       </details></div>
       </div>
     </div>
@@ -793,9 +806,9 @@
         </div>
         <div class="phone"><img src="../capturas/zaidmove/parada.webp" data-noche="../capturas/zaidmove/oscuro.webp" alt="La misma parada en la app, en modo claro y en modo oscuro" width="540" height="1200" loading="lazy" decoding="async"></div>
         <div class="dn-de">
-          <h3>Y un widget con el próximo bus, sin abrir la app.</h3>
-          <div class="wid"><img src="../capturas/zaidmove/widget-claro.webp" data-noche="../capturas/zaidmove/widget-oscuro.webp" alt="Widget de ZaidMove en la pantalla de inicio: las próximas salidas de Centro Comercial El Paseo con su línea, su hora y los minutos que faltan" width="1080" height="700" loading="lazy" decoding="async"></div>
-          <small>Capturas reales. El widget usa el horario oficial, no los buses en directo.</small>
+          <h3>Y tres widgets, para no abrir ni la app.</h3>
+          <div class="wid"><img src="../capturas/zaidmove/widgets-claro.webp" data-noche="../capturas/zaidmove/widgets-oscuro.webp" alt="Los tres widgets de ZaidMove en la pantalla de inicio: tres paradas guardadas con su próximo bus, las próximas salidas de Centro Comercial El Paseo y los botones «¿Adónde vas?», «Estoy en el bus» y «Avisar»" width="1080" height="1445" loading="lazy" decoding="async"></div>
+          <small>Tus paradas guardadas, el próximo bus y los botones que más usas. Captura real: las horas salen del horario oficial, no de buses en directo.</small>
         </div>
       </div>
     </div>
@@ -805,13 +818,15 @@
     <div class="wrap pr-in">
       <h2>¿Quieres<br>probarla?</h2>
       <div>
-        <p>Aún no se puede descargar. Escríbenos y te avisamos.</p>
-        <span class="correo" id="correo-txt">zaidsmart.dev@gmail.com</span>
-        <div class="actions">
-          <button type="button" class="btn btn-primary" id="copiar" aria-live="polite">Copiar correo</button>
-          <a class="btn btn-ghost" id="probar-2" href="mailto:zaidsmart.dev@gmail.com">Abrir mi correo</a>
-        </div>
-        <p class="gm">¿Usas Gmail? <a id="probar-3" href="https://mail.google.com/mail/?view=cm&amp;to=zaidsmart.dev@gmail.com" target="_blank" rel="noopener">Escribir desde Gmail</a></p>
+        <p>Es para Android y aún no se puede descargar. Deja tu correo y te avisamos.</p>
+        <form class="av" id="av" novalidate>
+          <label class="sr-only" for="av-c">Tu correo</label>
+          <input id="av-c" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" placeholder="tu@correo.com" enterkeyhint="send" aria-describedby="av-n">
+          <input class="av-web" name="web" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <button type="submit" class="btn btn-primary">Avisadme</button>
+        </form>
+        <p class="av-n" id="av-n" role="status" tabindex="-1">Solo para avisarte de la app. Si cambias de idea, escríbenos y lo borramos.</p>
+        <p class="gm">¿Prefieres escribir? <a id="probar-2" href="mailto:zaidsmart.dev@gmail.com">zaidsmart.dev@gmail.com</a> o <a class="nw" id="probar-3" href="https://mail.google.com/mail/?view=cm&amp;to=zaidsmart.dev@gmail.com" target="_blank" rel="noopener">desde Gmail</a>.</p>
       </div>
     </div>
   </section>
@@ -860,6 +875,30 @@ const B = [[2653,733,3305,1497],[2665,741,3314,1441],[1870,888,3129,1896],[2790,
   const asunto = encodeURIComponent("Quiero probar ZaidMove"), cuerpo = encodeURIComponent("Hola ZaidSmart,\r\n\r\nMe gustaría probar ZaidMove cuando esté lista.\r\n\r\nUn saludo.");
   $("#probar-2").href = `mailto:${CORREO}?subject=${asunto}&body=${cuerpo}`;
   $("#probar-3").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CORREO)}&su=${asunto}&body=${cuerpo}`;
+
+  /* ===== apuntarse para probarla. Va al mismo buzón que las peticiones del panel. La clave no es secreta: solo sirve para dejar la nota, y nadie de fuera puede leerlas ===== */
+  (() => {
+    const f = $("#av"), c = $("#av-c"), nota = $("#av-n"), b = $("button", f), BUZON = "projects/zaidsmart-paneles/databases/(default)/documents", abierto = Date.now();
+    const di = (t, clase) => { nota.textContent = t; nota.className = "av-n " + clase; };
+    c.addEventListener("input", () => c.removeAttribute("aria-invalid"));
+    f.addEventListener("submit", async e => {
+      e.preventDefault();
+      const correo = c.value.trim().toLowerCase();
+      if (correo.length > 120 || !/^[a-z0-9._%+'-]+@[a-z0-9-]+([.][a-z0-9-]+)*[.][a-z]{2,}$/.test(correo)) { c.setAttribute("aria-invalid", "true"); di("Mira ese correo: le falta algo.", "mal"); c.focus(); return; }
+      b.disabled = true; b.textContent = "Un momento…";
+      try {
+        /* un robot rellena el hueco que no se ve, o tarda menos de un segundo: no se manda */
+        if (!f.web.value && Date.now() - abierto > 1000) {
+          const r = await fetch(`https://firestore.googleapis.com/v1/${BUZON}:commit?key=AIzaSyDNbzHak18mbRyovFOePyNoFT_YXqsOWGs`, { method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined,
+            body: JSON.stringify({ writes: [{ update: { name: `${BUZON}/peticiones/${correo}`, fields: { nombre: { stringValue: "Android" }, entidad: { stringValue: "Quiere probar la app" } } }, updateTransforms: [{ fieldPath: "cuando", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } }] }) });
+          /* 403 o 409: ese correo ya estaba apuntado */
+          if (!r.ok && r.status !== 403 && r.status !== 409) throw new Error(r.status);
+        }
+        f.hidden = true; di("Apuntado. Te avisamos en cuanto se pueda.", "hecho"); nota.focus({ preventScroll: true });
+      } catch { di("No ha salido. Prueba otra vez o escríbenos.", "mal"); }
+      b.disabled = false; b.textContent = "Avisadme";
+    });
+  })();
 
   /* ===== móvil de la portada: tres grabaciones de la app. Se piden cuando la página ya ha cargado, y nunca con ahorro de datos o red lenta ===== */
   (() => {
@@ -920,6 +959,10 @@ const B = [[2653,733,3305,1497],[2665,741,3314,1441],[1870,888,3129,1896],[2790,
 
   const bp = $("#bp"), bpRes = $("#bp-res");
   let hoy = ahora(), dia = hoy.tipo, T = null, linea = -1, fijada = null, verTodo = false;      /* T = null: ahora mismo; linea = -1: todas; fijada: la parada buscada */
+  /* la parada guardada en este aparato (por su nombre, por si cambia el orden de la lista): la página se abre con sus líneas */
+  const LS = "zm-parada", guardada = () => { try { const n = localStorage.getItem(LS), i = P.findIndex(p => p[0] === n); return i < 0 ? null : i; } catch { return null; } };
+  let mia = guardada();
+  const mirada = () => fijada !== null ? fijada : mia !== null && !bp.value.trim() ? mia : null;
   const vigente = () => hoy.iso >= D.fuente.desde && hoy.iso < D.fuente.cambia;
   const envivo = () => T === null && dia === hoy.tipo && vigente();
   const cuandoes = () => T === null ? (dia === hoy.tipo ? hoy.min : DESDE) : T;
@@ -983,10 +1026,12 @@ const B = [[2653,733,3305,1497],[2665,741,3314,1441],[1870,888,3129,1896],[2790,
   /* ---- el tablero: las siguientes de todas las líneas, o la ficha de una ---- */
   const card = $("#lx-card"), cual = $("#cual"), cuando = $("#cuando");
   let ultimo = "";
-  const cuantas = () => Math.max(3, 7 - bpRes.childElementCount);
+  const cuantas = () => Math.max(3, 7 - bpRes.childElementCount - (mirada() !== null ? 1 : 0));
   const filas = (lista, t, dias) => `<ul class="sal">${lista.map(s => `<li>${insignia(s.l)}<span class="n">${esc(s.c)}</span><span class="h">${hora(s.m)}</span><span class="m">${dias ? esc(dias) : falta(s.m, t)}</span></li>`).join("")}</ul>`;
-  const tableroTodas = t => {
-    const suyas = fijada !== null ? P[fijada][1] : null, vale = x => !suyas || suyas.includes(x.l + 1), n = cuantas();
+  const laMia = i => `<div class="mia"><b>${esc(P[i][0])}${i === mia ? "<small>Tu parada</small>" : ""}</b><button type="button" class="guarda">${i === mia ? "Quitar" : "Guardar"}</button></div>`;
+  const tableroTodas = t => { const m = mirada(); return (m !== null ? laMia(m) : "") + salidas(t, m); };
+  const salidas = (t, m) => {
+    const suyas = m !== null ? P[m][1] : null, vale = x => !suyas || suyas.includes(x.l + 1), n = cuantas();
     const s = SAL[dia].filter(x => x.m >= t && vale(x)).slice(0, n);
     if (s.length) return `<h3 class="tb-t">Próximas salidas<small>${suyas ? "de sus líneas" : T === null && dia === hoy.tipo ? "hoy" : DIAS[dia].toLowerCase()}</small></h3>${filas(s, t)}`;
     if (!envivo()) return `<h3 class="tb-t">A esta hora ya no sale ninguno.</h3>`;
@@ -1016,8 +1061,8 @@ const B = [[2653,733,3305,1497],[2665,741,3314,1441],[1870,888,3129,1896],[2790,
     let h = linea < 0 ? tableroTodas(t) : ficha(t);
     if (!vigente()) h = `<p class="aviso">Este horario es el de invierno 2026/27: ya no está vigente y puede haber cambiado.</p>` + h;
     if (h !== ultimo) {
-      const enResumen = card.contains(document.activeElement) && document.activeElement.tagName === "SUMMARY";
-      ultimo = h; card.innerHTML = h;
+      const enResumen = card.contains(document.activeElement) && document.activeElement.tagName === "SUMMARY", enGuarda = card.contains(document.activeElement) && document.activeElement.className === "guarda";
+      ultimo = h; card.innerHTML = h; if (enGuarda) $(".guarda", card)?.focus();
       const d = $("details", card);
       if (d) { d.addEventListener("toggle", () => { verTodo = d.open; }); if (enResumen) $("summary", d).focus(); }
     }
@@ -1202,6 +1247,29 @@ const B = [[2653,733,3305,1497],[2665,741,3314,1441],[1870,888,3129,1896],[2790,
     bp.blur();
     if (!pc.matches) requestAnimationFrame(() => { const r = cv.getBoundingClientRect(); irHasta(scrollY + r.top - (innerHeight - r.height) / 2); });
   };
+  card.addEventListener("click", e => {
+    if (!e.target.closest(".guarda")) return;
+    const m = mirada(); mia = mia === m ? null : m;
+    try { mia === null ? localStorage.removeItem(LS) : localStorage.setItem(LS, P[mia][0]); } catch { /* sin memoria (navegación privada): vale para esta visita */ }
+    refrescar();
+  });
+  /* ---- cerca de mí: la ubicación se mira en el propio aparato y no se manda a ningún sitio. El plano va en unidades de 5 m desde su esquina noroeste (plano.py) ---- */
+  const bCerca = $("#b-cerca"), KX = 111320 * Math.cos(36.598 * Math.PI / 180) / 5, KY = 110960 / 5;
+  const dice = t => { bpRes.innerHTML = `<li class="vacio">${t}</li>`; refrescar(); };
+  bCerca.addEventListener("click", () => {
+    const txt = bCerca.lastElementChild, fin = () => { bCerca.disabled = false; txt.textContent = "Cerca de mí"; };
+    tocada = true; bp.value = "";
+    if (!navigator.geolocation) return dice("Este navegador no sabe dónde estás. Busca tu parada por su nombre.");
+    bCerca.disabled = true; txt.textContent = "Buscando…";
+    navigator.geolocation.getCurrentPosition(p => {
+      fin();
+      const x = (p.coords.longitude + 6.392) * KX, y = (36.654 - p.coords.latitude) * KY;
+      const l = P.map((q, i) => [Math.hypot(q[2] - x, q[3] - y) * 5, i]).sort((a, b) => a[0] - b[0]).slice(0, 3);
+      if (l[0][0] > 6000) { fijada = null; chincheta(null); pintarPlano(true); return dice("Ahora estás lejos de El Puerto. Busca tu parada por su nombre."); }
+      bpRes.innerHTML = l.map(([m, i]) => `<li><button type="button" class="ir" data-p="${i}">${esc(P[i][0])}</button><span class="bp-m">${Math.max(1, Math.round(m * 1.3 / 80))} min andando</span></li>`).join("");
+      verParada(l[0][1]);
+    }, e => { fin(); dice(e.code === 1 ? "Sin permiso para ver dónde estás. Busca tu parada por su nombre." : "Ahora no se puede saber dónde estás. Busca tu parada por su nombre."); }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  });
   bp.addEventListener("focus", () => { tocada = true; });
   bp.addEventListener("input", buscarParada);
   bp.addEventListener("keydown", e => { if (e.key === "Enter") { const b = $(".ir", bpRes); if (b) { e.preventDefault(); verParada(+b.dataset.p); } } });

@@ -20,9 +20,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="icono-48.png">
 <link rel="apple-touch-icon" href="icono-180.png">
+<link rel="manifest" href="inicio.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZaidMove">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preload" href="../assets/fonts/sofia-400-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/base.css">
-<script>document.documentElement.classList.add("js")</script>
+<script>
+/* «app»: abierta desde la pantalla de inicio del móvil. Ahí van primero las salidas, sin la portada (los estilos, al final de esta página) */
+(h => { h.classList.add("js"); if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) { h.classList.add("app"); document.querySelector("meta[name=theme-color]").content = "#0e1b26"; } })(document.documentElement);
+</script>
 <style>
   /* ZaidMove: la página es el plano real de El Puerto. Colores planos: mar (menta), tierra (crema), tinta (el azul noche del icono) y los 7 de las líneas */
 
@@ -152,8 +160,19 @@
   .hr tbody th { width: 58px; font-weight: 800; }
   .hr .past { color: #7f919c; } .hr .next { font-weight: 900; color: var(--kn); }
 
+  /* ponerla en la pantalla de inicio (solo en el móvil) */
+  .pon { margin-top: 18px; border-radius: 14px; background: #1a2b37; }
+  .pon button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 12px 16px; border: 0; background: none; text-align: left; cursor: pointer; }
+  .pon button > svg { flex: none; width: 30px; height: 30px; fill: var(--mar); }
+  .pon b { font-weight: 700; } .pon button b { display: block; font-size: 17.5px; line-height: 1.2; } .pon small { display: block; margin-top: 3px; font-size: 15px; line-height: 1.3; color: var(--muted); }
+  .pon ol { list-style: none; counter-reset: p; padding: 2px 16px 16px; }
+  .pon li { counter-increment: p; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 14px; align-items: center; padding-top: 12px; font-size: 17px; line-height: 1.35; }
+  .pon li::before { content: counter(p); display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--mar); color: #0e1b26; font: 900 17px/1 var(--body); }
+  .pon li svg { display: inline-block; width: 22px; height: 22px; margin: -6px 2px 0 0; vertical-align: middle; fill: currentColor; }
+  @media (min-width: 1001px) { .pon { display: none; } }
+
   /* el día entero: cada rayita es una salida de verdad. Se arrastra la hora */
-  .dock { background: var(--card); }
+  .dock { overflow: hidden; background: var(--card); }        /* la aguja de la hora es tan ancha como la tira: así no ensancha la página */
   .dia-c { display: grid; grid-template-columns: 206px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 10px clamp(28px, 3.2vw, 56px); padding: 24px 0 20px; }
   .dia-c .seg { display: grid; background: #1a2b37; align-self: start; }
   .dia-c .seg button { text-align: left; padding: 8px 14px; min-height: 42px; }
@@ -434,9 +453,23 @@
     .dn-t span::before { border-left-width: 0; } .dn-t span::after { border-right-width: 0; }
     .wid { border-radius: 20px; }
   }
+  @media (max-width: 350px) { .sal li { grid-template-columns: 38px minmax(0, 1fr) auto 60px; gap: 8px; font-size: 16.5px; } .sal .m { font-size: 18.5px; } .sal .ln { min-width: 36px; } }
   @media (max-width: 480px) { .hero .btn { flex: 1 1 auto; padding-inline: 14px; } }
   /* el título de «Líneas» dice la hora («a las 20:09»): cabe siempre en una línea, o el mapa y la barra darían un salto bajo el dedo */
   @media (max-width: 440px) { .vivo-t h2 { font-size: min(38px, calc((100vw - 2 * var(--gutter)) / 10.2)); } }
+  /* ===================== abierta desde la pantalla de inicio del móvil: las salidas, y nada más ===================== */
+  @media (max-width: 1000px) {
+    .app { background: #0e1b26; }
+    .app .hero, .app .nav-links, .app .por, .app #funciones, .app #comparar, .app #noche, .app #probar, .app .foot .pie-p, .app .foot .foot-2 { display: none; }
+    .app body { padding-top: env(safe-area-inset-top, 0px); background: #0e1b26; color: #f3f6f4; }
+    .app .nav, .app .nav.solid { position: static; min-height: 56px; background: none; box-shadow: none; }
+    .app .banda-c { position: sticky; top: env(safe-area-inset-top, 0px); }
+    .app .vivo-t { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); }
+    .app .tabl { order: 1; padding-top: 18px; } .app .vmapa-c { margin-top: 26px; }
+    .app footer { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+  }
+  /* enlaces dentro de una frase: la letra no cambia de sitio, pero con el dedo se aciertan mejor */
+  @media (pointer: coarse) { .fuente a, #probar .gm a { padding-block: 12px; } }
   @media (pointer: coarse) { .cp-abrir { min-height: 44px; margin-block: -12px; } .bp-res li { padding-block: 3px; } .bp-l .ln { min-width: 44px; height: 44px; } }
   @media (prefers-reduced-motion: reduce) {
     .js .hero .rt, .js .hero .rb { stroke-dashoffset: 0; }
@@ -476,7 +509,7 @@
 <nav class="nav" id="nav" aria-label="Menú">
   <div class="nav-id">
     <a href="#top" class="brand"><img src="icono-96.webp" alt="" width="34" height="34">ZaidMove</a>
-    <a href="../index.html" class="por" aria-label="Una app de ZaidSmart: ir a su web"><img src="../assets/logo-96.png" alt="" width="22" height="22"><span>por ZaidSmart</span></a>
+    <a href="../index.html" class="por" aria-label="Una app hecha por ZaidSmart: ir a su web"><img src="../assets/logo-96.png" alt="" width="22" height="22"><span>por ZaidSmart</span></a>
   </div>
   <ul class="nav-links">
     <li><a href="#lineas">Líneas</a></li>
@@ -577,6 +610,14 @@
           </div>
           <ul class="bp-res" id="bp-res" aria-live="polite"></ul>
           <div id="lx-card" role="tabpanel" aria-label="Próximas salidas"></div>
+          <!-- ponerla en la pantalla de inicio: en Android lo hace el botón; en el iPhone hay que enseñar los dos pasos. Solo sale donde se puede -->
+          <div class="pon" id="pon" hidden>
+            <button type="button" id="b-pon" aria-expanded="false" aria-controls="pon-p"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10zm-6-3h2v-3h3v-2h-3V8h-2v3H8v2h3z"/></svg><span><b>Ponlas en tu pantalla de inicio</b><small>Se abren como una app, también sin internet.</small></span></button>
+            <ol id="pon-p" hidden>
+              <li><span>Toca <b class="nw"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 1.6 7.3 6.3l1.4 1.4L11 5.4V15h2V5.4l2.3 2.3 1.4-1.4zM6 9a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-2.5v2H18v9H6v-9h2.5V9z"/></svg> Compartir</b>. Si no lo ves, está en <b aria-label="los tres puntos">•••</b></span></li>
+              <li><span>Elige <b>Añadir a pantalla de inicio</b></span></li>
+            </ol>
+          </div>
           <noscript><p class="lead">Activa JavaScript para ver las próximas salidas, o abre el <a href="https://bus.elpuertodesantamaria.es/pdf/2026/Horarios_Invierno_2026.pdf">horario oficial</a>.</p></noscript>
         </div>
       </div>
@@ -634,7 +675,7 @@
       <div class="cp" id="cp">
         <div class="cp-tabs" role="tablist" aria-label="Situación"></div>
         <h3 class="cp-sit">Cuándo sale</h3>
-        <article class="vs cp-item on" data-tab="Cuándo sale" data-ico="reloj">
+        <div class="vs cp-item on" data-tab="Cuándo sale" data-ico="reloj">
           <div class="vs-lado vs-a">
             <p class="vs-quien">El PDF</p>
             <div class="pdf-slot"><div class="pdf"><div class="pdf-bar"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-doc"/></svg><span class="pdf-nom">Horarios_Invierno_2026.pdf</span><span class="pdf-corto">Horario<span> oficial</span></span></div><div class="pdf-hojas" tabindex="0" role="region" aria-label="Horario oficial en PDF, 10 páginas. Desliza para verlas"><div class="hoja"><img src="../capturas/horario/p01.webp" alt="Página 1 del horario oficial: línea 1, Circular I. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p02.webp" alt="Página 2 del horario oficial: línea 2, Circular II. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p03.webp" alt="Página 3 del horario oficial: línea 3, de lunes a viernes. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p04.webp" alt="Página 4 del horario oficial: línea 3, sábados. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p05.webp" alt="Página 5 del horario oficial: línea 3, domingos y festivos. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p06.webp" alt="Página 6 del horario oficial: línea 4, de lunes a viernes. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p07.webp" alt="Página 7 del horario oficial: línea 4, sábados. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p08.webp" alt="Página 8 del horario oficial: línea 4, domingos y festivos. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p09.webp" alt="Página 9 del horario oficial: línea 5, laborables, sábados y domingos. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p10.webp" alt="Página 10 del horario oficial: líneas 6 y 7. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div></div><div class="pdf-mando"><button type="button" class="pdf-fl pdf-prev" aria-label="Página anterior"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button><span class="pdf-pag"><b>1</b> / 10</span><button type="button" class="pdf-fl pdf-next" aria-label="Página siguiente"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button></div></div></div>
@@ -648,9 +689,9 @@
             <p class="cp-cap">Grabación de la app</p>
             <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Ves las próximas salidas.</p></div></div>
           </div>
-        </article>
+        </div>
         <h3 class="cp-sit">Mi parada</h3>
-        <article class="vs cp-item" data-tab="Mi parada" data-ico="pin">
+        <div class="vs cp-item" data-tab="Mi parada" data-ico="pin">
           <div class="vs-lado vs-a">
             <p class="vs-quien">El PDF</p>
             <div class="pdf-slot"></div>
@@ -664,9 +705,9 @@
             <p class="cp-cap">Captura de la app</p>
             <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Te enseña las paradas cercanas.</p></div></div>
           </div>
-        </article>
+        </div>
         <h3 class="cp-sit">Llegar</h3>
-        <article class="vs cp-item" data-tab="Llegar" data-ico="andar">
+        <div class="vs cp-item" data-tab="Llegar" data-ico="andar">
           <div class="vs-lado vs-a">
             <p class="vs-quien">El PDF</p>
             <div class="pdf-slot"></div>
@@ -680,9 +721,9 @@
             <p class="cp-cap">Grabación de la app</p>
             <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Te propone el viaje completo.</p></div></div>
           </div>
-        </article>
+        </div>
         <h3 class="cp-sit">Desvío</h3>
-        <article class="vs cp-item" data-tab="Desvío" data-ico="aviso">
+        <div class="vs cp-item" data-tab="Desvío" data-ico="aviso">
           <div class="vs-lado vs-a">
             <p class="vs-quien">El PDF</p>
             <div class="pdf-slot"></div>
@@ -696,9 +737,9 @@
             <p class="cp-cap"><span class="nw">Captura de la app,</span> <span class="nw">botón «Avisar»</span></p>
             <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Los pasajeros avisan y votan.</p></div></div>
           </div>
-        </article>
+        </div>
         <h3 class="cp-sit">Ver el bus</h3>
-        <article class="vs cp-item" data-tab="Ver el bus" data-ico="bus">
+        <div class="vs cp-item" data-tab="Ver el bus" data-ico="bus">
           <div class="vs-lado vs-a">
             <p class="vs-quien">El PDF</p>
             <div class="pdf-slot"></div>
@@ -712,7 +753,7 @@
             <p class="cp-cap"><span class="nw">Grabación de la app</span> <span class="nw">(bus simulado)</span></p>
             <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Ves el bus de quien lo comparte.</p></div><div class="vs-fila"><span class="cp-est est-cam">En camino</span><p class="vs-txt">GPS de los conductores.</p></div></div>
           </div>
-        </article>
+        </div>
       </div>
       <div class="cmp-pie"><p class="fuente">Las páginas son el <a href="https://bus.elpuertodesantamaria.es/pdf/2026/Horarios_Invierno_2026.pdf" target="_blank" rel="noopener">horario oficial</a> de Puerto Bus, sin tocar nada; ZaidMove usa sus datos. «En camino» quiere decir que todavía no se puede usar.</p></div>
       </div>
@@ -722,7 +763,7 @@
       <div class="cp" id="cr">
         <div class="cp-tabs" role="tablist" aria-label="Situación"></div>
         <h3 class="cp-sit">Ver el bus</h3>
-        <article class="vs cr-item on" data-tab="Ver el bus" data-ico="bus">
+        <div class="vs cr-item on" data-tab="Ver el bus" data-ico="bus">
           <div class="vs-lado vs-a">
             <p class="vs-quien">Rotabus</p>
             <div class="phone"><img src="../capturas/rotabus/mapa.webp" alt="Mapa de Rotabus en Rota con las líneas dibujadas y la etiqueta «Buses en tiempo real»" width="420" height="933" loading="lazy" decoding="async"></div>
@@ -736,9 +777,9 @@
             <p class="cp-cap"><span class="nw">Captura de la app</span> <span class="nw">(bus simulado)</span></p>
             <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-man">Solo con pasajeros</span><p class="vs-txt">Ves el bus de quien lo comparte.</p></div><div class="vs-fila"><span class="cp-est est-cam">En camino</span><p class="vs-txt">GPS de los conductores.</p></div></div>
           </div>
-        </article>
+        </div>
         <h3 class="cp-sit">Una parada</h3>
-        <article class="vs cr-item" data-tab="Una parada" data-ico="reloj">
+        <div class="vs cr-item" data-tab="Una parada" data-ico="reloj">
           <div class="vs-lado vs-a">
             <p class="vs-quien">Rotabus</p>
             <div class="phone"><img src="../capturas/rotabus/parada.webp" alt="Ficha de la parada 7 de Rotabus: la línea L1 en 17 minutos y la L3 en 74 minutos, con el aviso «Los tiempos de llegada son aproximados»" width="420" height="933" loading="lazy" decoding="async"></div>
@@ -752,9 +793,9 @@
             <p class="cp-cap">Captura de la app</p>
             <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-man">Parcial</span><p class="vs-txt">Cada cuánto pasa; minutos solo en directo.</p></div><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Minutos andando hasta la parada.</p></div></div>
           </div>
-        </article>
+        </div>
         <h3 class="cp-sit">Buscar</h3>
-        <article class="vs cr-item" data-tab="Buscar" data-ico="lupa">
+        <div class="vs cr-item" data-tab="Buscar" data-ico="lupa">
           <div class="vs-lado vs-a">
             <p class="vs-quien">Rotabus</p>
             <div class="phone"><img src="../capturas/rotabus/buscar.webp" alt="Rotabus tras buscar «Reyes Catolicos»: un aviso rojo dice «No se pudo encontrar resultados»" width="420" height="933" loading="lazy" decoding="async"></div>
@@ -768,9 +809,9 @@
             <p class="cp-cap">Captura de la app</p>
             <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Escribes un destino y te propone el viaje.</p></div></div>
           </div>
-        </article>
+        </div>
         <h3 class="cp-sit">Ubicación</h3>
-        <article class="vs cr-item" data-tab="Ubicación" data-ico="pin-off">
+        <div class="vs cr-item" data-tab="Ubicación" data-ico="pin-off">
           <div class="vs-lado vs-a">
             <p class="vs-quien">Rotabus</p>
             <div class="phone"><img src="../capturas/rotabus/sin-permiso.webp" alt="Rotabus sin permiso de ubicación: el mapa enseña el mundo entero y ningún mensaje" width="420" height="933" loading="lazy" decoding="async"></div>
@@ -784,7 +825,7 @@
             <p class="cp-cap">Captura de la app</p>
             <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo explica</span><p class="vs-txt">«Activa la ubicación» y un botón.</p></div></div>
           </div>
-        </article>
+        </div>
       </div>
       <div class="cmp-pie"><p class="fuente">Las capturas de Rotabus las hicimos nosotros. No tenemos relación con Rotabus ni con su empresa, Ingenia Sistemas Avanzados. ¿Algo no es correcto? <a href="../index.html#contacto">Escríbenos</a> y lo corregimos.</p>
       <details class="hc cr-como">
@@ -836,7 +877,7 @@
   <div class="wrap foot">
     <a href="../index.html" class="brand"><img src="../assets/logo-96.png" alt="" width="28" height="28">ZaidSmart</a>
     <a href="../index.html">Volver a ZaidSmart</a>
-    <a href="panel/index.html" rel="nofollow">Panel privado</a>
+    <a href="panel/index.html" rel="nofollow" class="pie-p">Panel privado</a>
     <span>© <span id="year">2026</span> ZaidSmart. Todos los derechos reservados.</span>
     <p class="foot-2">Los vídeos son grabaciones de la app en un emulador de Android; en el del mapa, el bus es simulado. Mapas © OpenStreetMap contributors, © OpenMapTiles. Horarios: Puerto Bus.</p>
   </div>
@@ -860,6 +901,7 @@ const B = [[2653,733,3305,1497],[2665,741,3314,1441],[1870,888,3129,1896],[2790,
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const entre = (v, a, b) => Math.max(a, Math.min(b, v));
+  const APP = document.documentElement.classList.contains("app");        /* abierta desde la pantalla de inicio */
   /* bajar o subir hasta una altura. A mano y no con «smooth»: Safari lo deja a medias si a la vez cambia algo de la página. Si se toca la pantalla, se para */
   let bajada = 0;
   const irHasta = y => {
@@ -981,7 +1023,7 @@ const B = [[2653,733,3305,1497],[2665,741,3314,1441],[1870,888,3129,1896],[2790,
   const banda = $("#banda");
   banda.innerHTML = `<div class="reloj" role="presentation"><b id="reloj">${hoy.txt}</b><span>En El Puerto</span></div>`
     + `<button type="button" role="tab" class="bl todas" data-l="-1" aria-controls="lx-card"><span class="bl-t">Todas</span></button>`
-    + D.lineas.map((l, i) => `<button type="button" role="tab" class="bl k${i + 1}" data-l="${i}" aria-controls="lx-card" aria-label="${esc(l.c)}, ${esc(l.n)}">${insignia(i)}<span class="bl-m"></span><span class="bl-c"></span></button>`).join("");
+    + D.lineas.map((l, i) => `<button type="button" role="tab" class="bl k${i + 1}" data-l="${i}" aria-controls="lx-card"><span class="ln k${i + 1}">${esc(l.c)}<span class="sr-only"> ${esc(l.n)}, </span></span><span class="bl-m"></span><span class="bl-c"></span></button>`).join("");
   const bls = $$(".bl", banda), relojEl = $("#reloj"), relojQue = relojEl.nextElementSibling, UN_DIA = { l: "Un día laborable", s: "Un sábado", f: "Un festivo" };
   /* el reloj dice siempre de qué hora son los minutos de al lado: la de ahora, con segundos, o la elegida en la tira. Así nadie lee como de ahora una espera que no lo es */
   const pintarReloj = () => {
@@ -1245,7 +1287,7 @@ const B = [[2653,733,3305,1497],[2665,741,3314,1441],[1870,888,3129,1896],[2790,
     linea = -1; fijada = i; vecina = null; pintarDia(); refrescar(); pintarPlano(true); chincheta(i);
     /* en el móvil el plano queda arriba: se cierra el teclado y se sube a verlo (en el fotograma siguiente, con todo ya colocado) */
     bp.blur();
-    if (!pc.matches) requestAnimationFrame(() => { const r = cv.getBoundingClientRect(); irHasta(scrollY + r.top - (innerHeight - r.height) / 2); });
+    if (!pc.matches && !APP) requestAnimationFrame(() => { const r = cv.getBoundingClientRect(); irHasta(scrollY + r.top - (innerHeight - r.height) / 2); });
   };
   card.addEventListener("click", e => {
     if (!e.target.closest(".guarda")) return;
@@ -1299,6 +1341,23 @@ const B = [[2653,733,3305,1497],[2665,741,3314,1441],[1870,888,3129,1896],[2790,
     if (tocada || T !== null || !envivo() || hoy.min < DESDE + 60) return;
     intro = true; correrDia(DESDE, Math.min(hoy.min, HASTA), 1500, () => ponerHora(null));
   }, { threshold: .6 }).observe(zona);
+
+  /* ===== en la pantalla de inicio: la página se guarda para abrirla sin internet (sw.js) y se ofrece ponerla ahí como una app ===== */
+  (() => {
+    if ("serviceWorker" in navigator && isSecureContext) { const g = () => setTimeout(() => navigator.serviceWorker.register("sw.js").catch(() => {}), 1200); if (document.readyState === "complete") g(); else addEventListener("load", g); }
+    if (APP) {        /* el móvil la deja abierta días enteros: al volver a ella tras unas horas, se pide la última */
+      const abierta = Date.now(); document.addEventListener("visibilitychange", () => { if (!document.hidden && navigator.onLine && Date.now() - abierta > 3 * 36e5) location.reload(); }); return;
+    }
+    const caja = $("#pon"), b = $("#b-pon"), pasos = $("#pon-p"), u = navigator.userAgent; let pide = null;
+    /* iPhone y iPad (que dice ser un Mac, pero con pantalla táctil). Dentro de Instagram y parecidos no se puede: ahí no sale */
+    if ((/iP(hone|ad|od)/.test(u) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) && !/Instagram|FBA[NV]|TikTok|musical_ly|Snapchat|Line\//.test(u)) caja.hidden = false;
+    addEventListener("beforeinstallprompt", e => { e.preventDefault(); pide = e; caja.hidden = false; });
+    addEventListener("appinstalled", () => { caja.hidden = true; });
+    b.addEventListener("click", async () => {
+      if (pide) { const p = pide; pide = null; p.prompt(); const r = await p.userChoice.catch(() => null); if (r && r.outcome === "accepted") caja.hidden = true; else pide = p; return; }
+      pasos.hidden = !pasos.hidden; b.setAttribute("aria-expanded", !pasos.hidden);
+    });
+  })();
 
   /* ===== qué hace: la línea avanza y las paradas van saliendo ===== */
   (() => {

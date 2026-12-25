@@ -30,10 +30,17 @@ const CORREO = "zaidsmart.dev@gmail.com";
   else if (seccion) alCargar(() => { const e = document.getElementById(seccion.startsWith("p-") ? "proyectos" : seccion); if (e) e.scrollIntoView({ behavior: "instant" }); });
   /* al quedarse quieta la página, el historial del navegador apunta por dónde ibas; y si te has alejado de la sección del enlace, la dirección suelta su #sección
      (si no, al volver Safari salta a ella). Los #p-… de la portada se quedan: dicen qué proyecto está abierto */
+  let yendo = 0;      /* al tocar un enlace la página baja sola: hasta que llega (o se toca la pantalla) la dirección se deja como está */
+  const voy = () => { yendo = performance.now() + 2500; };
+  addEventListener("hashchange", voy); addEventListener("click", e => { if (e.target.closest && e.target.closest('a[href^="#"]')) voy(); });
+  ["wheel", "touchstart"].forEach(t => addEventListener(t, () => { yendo = 0; }, { passive: true }));
   const apuntar = () => {
     if (colocando) return;
     const id = location.hash.slice(1), e = id && !id.startsWith("p-") && document.getElementById(id), y = e ? e.getBoundingClientRect().top : 0;
-    try { history.replaceState({ ...history.state, y: Math.round(scrollY) }, "", y < -120 || y > innerHeight * .45 ? location.pathname + location.search : location.href); } catch {}
+    /* la última sección no puede subir hasta arriba: con la página abajo del todo, también se está en ella */
+    const lejos = y < -120 || (y > innerHeight * .45 && scrollY + innerHeight < document.documentElement.scrollHeight - 4);
+    if (lejos && performance.now() < yendo) { clearTimeout(quieta); quieta = setTimeout(apuntar, 260); return; }
+    try { history.replaceState({ ...history.state, y: Math.round(scrollY) }, "", lejos ? location.pathname + location.search : location.href); } catch {}
   };
   addEventListener("scroll", () => { clearTimeout(quieta); quieta = setTimeout(apuntar, 220); }, { passive: true });
 

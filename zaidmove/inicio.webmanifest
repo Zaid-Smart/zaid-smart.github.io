@@ -1,0 +1,17 @@
+{
+  "id": "/zaidmove/",
+  "name": "ZaidMove",
+  "short_name": "ZaidMove",
+  "description": "Las próximas salidas de los buses de El Puerto de Santa María, según el horario oficial.",
+  "lang": "es",
+  "start_url": "./index.html?inicio",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1b26",
+  "theme_color": "#0e1b26",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icono-512-m.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

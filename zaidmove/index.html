@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="es" class="dia">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZaidMove · Tu bus de El Puerto, en directo</title>
+<meta name="description" content="ZaidMove: mira cuándo pasa tu bus en El Puerto de Santa María, sigue en directo los que comparten otros pasajeros y recibe un aviso antes de bajar. En desarrollo.">
+<meta name="theme-color" content="#35e0a5">
+<link rel="canonical" href="https://zaid-smart.github.io/zaidmove/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZaidSmart">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://zaid-smart.github.io/zaidmove/">
+<meta property="og:title" content="ZaidMove · Tu bus de El Puerto, en directo">
+<meta property="og:description" content="El plano, las 7 líneas y las próximas salidas. Una app de ZaidSmart, en desarrollo.">
+<meta property="og:image" content="https://zaid-smart.github.io/zaidmove/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El plano real de la bahía con las siete líneas de bus de El Puerto y la app ZaidMove">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icono-48.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="preload" href="../assets/fonts/sofia-400-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/base.css">
+<script>document.documentElement.classList.add("js")</script>
+<style>
+  /* ZaidMove: la página es el plano real de El Puerto. Colores planos: mar (menta), tierra (crema), tinta (el azul noche del icono) y los 7 de las líneas */
+
+  /* ---------- colores de las líneas: el oficial (--k) y uno más claro para fondo oscuro (--kn) ---------- */
+  .k1 { --k: #1e844f; --kn: #2fb672; --on: #fff; } .k2 { --k: #98026d; --kn: #e04bb0; --on: #fff; } .k3 { --k: #f29e03; --kn: #ffb02e; --on: #0e1b26; }
+  .k4 { --k: #e2032d; --kn: #ff4d66; --on: #fff; } .k5 { --k: #3497e3; --kn: #55b0f5; --on: #0e1b26; } .k6 { --k: #83b915; --kn: #a3da2e; --on: #0e1b26; } .k7 { --k: #6255a5; --kn: #9a8cf0; --on: #fff; }
+  .ln { display: inline-grid; place-items: center; flex: none; min-width: 40px; height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: var(--k); color: var(--on); font: 900 16.5px/1 var(--body); letter-spacing: 0; text-decoration: none; }
+  button.ln { cursor: pointer; }
+
+  /* las secciones oscuras cambian los colores de dentro */
+  .tinta { --bg: #0e1b26; --card: #08121a; --text: #f3f6f4; --muted: #a8b8c2; --line: #24353f; --line2: #41545f; --foco: #35e0a5; background: var(--bg); color: var(--text); color-scheme: dark; }
+
+  /* ---------- portada: el titular va sobre la bahía; la red, en el centro; la app, a la derecha ---------- */
+  .hero { --banda: 112px; --q: max(1vw, calc((100svh - var(--banda)) / 54)); position: relative; isolation: isolate; overflow: hidden; }
+  .hmapa { position: absolute; z-index: -1; top: calc(-5 * var(--q)); left: 0; width: calc(100 * var(--q)); height: calc(60 * var(--q)); }
+  .hmapa .mar, .vmapa .mar { fill: var(--mar); }
+  .rt { fill: none; stroke: var(--k); stroke-width: 13; stroke-linecap: round; stroke-linejoin: round; }
+  .rb { fill: none; stroke: var(--bg); stroke-width: 19; stroke-linecap: round; stroke-linejoin: round; }
+  .hero-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 32px clamp(24px, 5vw, 90px); min-height: calc(100svh - var(--banda)); padding: 92px 0 clamp(28px, 4.6vh, 56px); }
+  .estado { font-size: 17px; font-weight: 700; }
+  .hero h1 { margin-top: 12px; }
+  .intro { max-width: 31ch; margin-top: 20px; font-size: clamp(19px, 1.45vw, 25px); line-height: 1.36; font-weight: 500; text-wrap: pretty; }
+  .hero-demo { --pw: clamp(208px, calc((100svh - 390px) * .45), 312px); align-self: center; }
+  .hero .btn-ghost { background: var(--mar); }                        /* así la costa no cruza por detrás de las letras */
+  .hero-demo .dnav { background: rgba(14, 27, 38, .1); }
+  .hmapa g { transition: opacity .25s; }
+  .hmapa.una g:not(.on) { opacity: .16; }
+  .js .hero .rt { stroke-dasharray: 1; stroke-dashoffset: 1; animation: trazar 1.5s cubic-bezier(.45, 0, .2, 1) forwards; animation-delay: calc(.1s + var(--i) * .09s); }
+  .js .hero .rb { stroke-dasharray: 1; stroke-dashoffset: 1; animation: trazar 1.5s cubic-bezier(.45, 0, .2, 1) forwards; animation-delay: calc(.1s + var(--i) * .09s); }
+  @keyframes trazar { to { stroke-dashoffset: 0; } }
+
+  /* ---------- las 7 líneas, en vivo ---------- */
+  .banda-c { position: sticky; top: 67px; z-index: 6; background: var(--bg); }
+  .banda { display: grid; grid-template-columns: auto minmax(0, .8fr) repeat(7, minmax(0, 1fr)); align-items: stretch; min-height: 112px; }
+  .reloj { display: flex; flex-direction: column; justify-content: center; padding-right: clamp(18px, 2.4vw, 44px); font-size: 14.5px; line-height: 1.25; color: var(--muted); }
+  .reloj b { display: block; font: 900 clamp(32px, 2.7vw, 46px)/1 var(--body); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--text); }
+  .reloj b::after { content: "00:00:00"; display: block; height: 0; overflow: hidden; visibility: hidden; }        /* guarda siempre el mismo ancho: las casillas no bailan al cambiar de hora */
+  .bl { position: relative; display: grid; grid-template: "a b" auto "c c" auto / auto 1fr; align-content: center; align-items: center; gap: 7px 9px; min-width: 0; padding: 10px 14px; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+  .bl::before { content: ""; position: absolute; inset: 0; background: var(--k, var(--text)); transform: scaleY(.045); transform-origin: 50% 0; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+  .bl[aria-selected="true"]::before { transform: none; }
+  .bl[aria-selected="true"] { color: var(--on, var(--bg)); }
+  @media (hover: hover) { .bl:hover::before { transform: scaleY(.11); } .bl[aria-selected="true"]:hover::before { transform: none; } }
+  .bl > * { position: relative; }
+  .bl .ln { grid-area: a; transition: background .28s, color .28s; }
+  .bl[aria-selected="true"] .ln { background: var(--on, var(--bg)); color: var(--k, var(--text)); }
+  .bl-m { grid-area: b; font-size: 17px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bl-m b { font-size: 27px; font-weight: 900; letter-spacing: -.02em; line-height: 1; }
+  .bl-c { grid-area: c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; line-height: 1.2; color: var(--muted); }
+  .bl[aria-selected="true"] .bl-c { color: inherit; }
+  .bl-t { grid-area: a / a / c / b; font: 900 22px/1.02 var(--body); letter-spacing: -.02em; }
+  .bl:focus-visible { outline-offset: -4px; }
+
+  .vivo-esc { position: relative; overflow: hidden; }
+  .vmapa { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: manipulation; }
+  .vmapa .mar { fill: #14333a; }
+  .vmapa .rt { stroke: var(--kn); stroke-width: min(13px, calc(7px * var(--u, 2))); transition: opacity .3s; }
+  .vmapa .rb { stroke: var(--bg); stroke-width: min(19px, calc(11px * var(--u, 2))); }
+  .vmapa .toque { fill: none; stroke: transparent; stroke-width: calc(26 * var(--u, 2)); pointer-events: stroke; cursor: pointer; }
+  .vmapa.una .rt, .vmapa.una .rb { opacity: .13; }
+  .vmapa.una .rt.on { opacity: 1; stroke-width: calc(6px * var(--u, 2)); }
+  .vmapa .pd { fill: #fff; stroke: var(--bg); stroke-width: calc(1.6px * var(--u, 2)); }
+  .vmapa .cb { r: calc(8.5px * var(--u, 2)); fill: #fff; stroke: var(--kn); stroke-width: calc(4.5px * var(--u, 2)); }
+  .vmapa .pulso { fill: none; stroke-width: calc(3px * var(--u, 2)); transform-box: fill-box; transform-origin: center; opacity: 0; }
+  .vmapa .agua { font: italic 600 calc(17px * var(--u, 2)) var(--body); fill: #5fa79a; letter-spacing: .02em; text-anchor: middle; pointer-events: none; }
+  .rotulos { position: absolute; inset: 0; pointer-events: none; font-size: 15px; font-weight: 700; line-height: 1.1; }
+  .rotulos span { position: absolute; left: 0; top: 0; white-space: nowrap; text-shadow: 0 0 4px var(--bg), 0 0 4px var(--bg), 0 0 8px var(--bg); will-change: transform; }
+  .chincheta { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; }
+  .chincheta > div { position: absolute; left: 0; bottom: 16px; transform: translateX(-50%); width: max-content; max-width: 250px; padding: 10px 13px; border-radius: 12px; background: #fff; color: #0e1b26; font-size: 16px; font-weight: 700; line-height: 1.2; text-align: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .4); }
+  .chincheta > div::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 13px; height: 13px; background: #fff; transform: translateX(-50%) rotate(45deg); }
+  .chincheta .ls { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 7px; }
+  .chincheta .ln { height: 23px; min-width: 33px; font-size: 14px; border-radius: 6px; }
+
+  .vivo-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 452px); gap: 24px clamp(24px, 4vw, 72px); min-height: max(540px, min(760px, calc(100svh - 507px))); padding: clamp(26px, 2.6vw, 44px) 0; pointer-events: none; }
+  .vivo-in > * { pointer-events: auto; }
+  .vivo-t { align-self: start; pointer-events: none; text-shadow: 0 0 10px var(--bg), 0 0 10px var(--bg), 0 0 10px var(--bg); }
+  .vivo-t .lead { max-width: 30ch; transition: opacity .25s; }
+  .tabl { align-self: start; padding: 22px 22px 20px; border-radius: var(--r); background: var(--card); }
+  .busca { position: relative; }
+  .busca input { width: 100%; min-height: 50px; padding: 10px 16px 10px 46px; border: 0; border-radius: 12px; background: #1a2b37; color: var(--text); font: 500 17.5px/1.2 var(--body); -webkit-appearance: none; appearance: none; }
+  .busca input::placeholder { color: var(--muted); opacity: 1; }
+  .busca input::-webkit-search-cancel-button { display: none; }
+  .busca > svg { position: absolute; left: 13px; top: 13px; width: 24px; height: 24px; fill: var(--muted); pointer-events: none; }
+  .bp-res { list-style: none; }
+  .bp-res:not(:empty) { margin-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .bp-res li { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-radius: 10px; }
+  .bp-res .ir { flex: 1; min-width: 0; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; text-align: left; font: 600 16.5px/1.2 var(--body); cursor: pointer; }
+  @media (hover: hover) { .bp-res .ir:hover { background: #1a2b37; } }
+  .bp-l { display: flex; gap: 5px; flex: none; }
+  .bp-l .ln { height: 26px; min-width: 36px; font-size: 15px; }
+  .bp-res .vacio { padding: 8px 10px; color: var(--muted); font-size: 16px; }
+  .tb-t { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 20px; font: 900 24px/1.05 var(--body); letter-spacing: -.02em; }
+  .tb-t small { flex: none; font-size: 15px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+  .sal { list-style: none; margin-top: 10px; }
+  .sal li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 78px; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid var(--line); font-size: 17.5px; font-weight: 600; }
+  .sal .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sal .h { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .sal .m { text-align: right; font-weight: 900; font-size: 20px; letter-spacing: -.01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .lx-h { display: flex; align-items: center; gap: 12px; margin-top: 20px; }
+  .lx-h .ln { height: 40px; min-width: 54px; font-size: 23px; border-radius: 10px; }
+  .lx-h h3 { font: 900 25px/1.04 var(--body); letter-spacing: -.02em; }
+  .lx-s { margin-top: 10px; color: var(--muted); font-size: 16.5px; line-height: 1.35; }
+  .lx-c { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .lx-c h4 { font: 700 17px/1.2 var(--body); }
+  .lx-c h4 span { font-weight: 500; color: var(--muted); }
+  .tms { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .tm { min-width: 62px; padding: 8px 9px; border-radius: 9px; background: #1a2b37; text-align: center; font: 700 18px/1.1 var(--body); font-variant-numeric: tabular-nums; }
+  .tm.next { background: var(--k); color: var(--on); }
+  .aviso { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: #3a2c0c; color: #ffd68a; font-size: 16.5px; line-height: 1.35; }
+  .hc { margin-top: 16px; }
+  .hc summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; font-size: 17px; cursor: pointer; list-style: none; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--line2); }
+  .hc summary::-webkit-details-marker { display: none; }
+  .hc summary::after { content: ""; width: 9px; height: 9px; margin-top: -4px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); transition: transform .2s; }
+  .hc[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  .hc .t-cerrar, .hc[open] .t-abrir { display: none; } .hc[open] .t-cerrar { display: inline; }
+  .hr { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 16.5px; font-variant-numeric: tabular-nums; }
+  .hr th, .hr td { padding: 7px 8px 7px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 500; }
+  .hr thead th { font-weight: 700; color: var(--muted); font-size: 15px; }
+  .hr tbody th { width: 58px; font-weight: 800; }
+  .hr .past { color: #7f919c; } .hr .next { font-weight: 900; color: var(--kn); }
+
+  /* el día entero: cada rayita es una salida de verdad. Se arrastra la hora */
+  .dock { background: var(--card); }
+  .dia-c { display: grid; grid-template-columns: 206px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 10px clamp(28px, 3.2vw, 56px); padding: 24px 0 20px; }
+  .dia-c .seg { display: grid; background: #1a2b37; align-self: start; }
+  .dia-c .seg button { text-align: left; padding: 8px 14px; min-height: 42px; }
+  .dia-c .der { display: grid; gap: 8px; align-content: start; }
+  .dia-c .bot { justify-content: center; }
+  .bot { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 8px 18px; border: 0; border-radius: 12px; background: #1a2b37; font: 700 16.5px/1.1 var(--body); cursor: pointer; }
+  .bot svg { width: 15px; height: 15px; fill: currentColor; }
+  .bot.vuelve { background: var(--mar); color: #0e1b26; }
+  .tira { display: grid; grid-template-columns: 48px minmax(0, 1fr); grid-column: 2; grid-row: 1 / span 2; padding-top: 48px; user-select: none; -webkit-user-select: none; }
+  .tira-l { display: grid; grid-template-rows: repeat(7, 28px); align-items: center; }
+  .tira-l .ln { height: 22px; min-width: 34px; font-size: 14px; border-radius: 6px; justify-self: start; padding: 0 6px; transition: opacity .25s; }
+  .tira-z { position: relative; height: 196px; cursor: ew-resize; touch-action: pan-y; }
+  .tira-z:focus-visible { outline-offset: 10px; }
+  .tira-z svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .tira-z path { fill: none; stroke: var(--kn); stroke-width: 3; vector-effect: non-scaling-stroke; transition: opacity .25s; }
+  .tira-z line { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .tira.una path:not(.on), .tira.una .ln:not(.on) { opacity: .2; }
+  .tira-pas { position: absolute; inset: 0 auto 0 0; width: 100%; background: var(--bg); opacity: .68; transform-origin: 0 50%; }
+  .tira-p { position: absolute; top: -10px; bottom: -4px; left: 0; width: 100%; pointer-events: none; }
+  .tira-p::before { content: ""; position: absolute; left: -1.5px; top: 0; bottom: 0; width: 3px; border-radius: 3px; background: #fff; }
+  .tira-p b { position: absolute; left: 0; bottom: 100%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 9px 13px; border-radius: 11px; background: #fff; color: #0e1b26; font: 900 19px/1 var(--body); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tira-p b::before, .tira-p b::after { content: ""; border: solid transparent; border-width: 5px 6px; }
+  .tira-p b::before { border-left-width: 0; border-right-color: currentColor; }
+  .tira-p b::after { border-right-width: 0; border-left-color: currentColor; }
+  .tira-h { grid-column: 2; position: relative; height: 30px; margin-top: 10px; font-size: 15px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .tira-h span { position: absolute; transform: translateX(-50%); }
+  .fuente-c { padding: 22px 0 clamp(40px, 4.4vw, 68px); }
+  .fuente { max-width: 90ch; font-size: 15.5px; line-height: 1.45; color: var(--muted); }
+  .fuente a { color: var(--text); text-underline-offset: 3px; }
+
+  /* ---------- qué hace: el viaje, como el esquema de una línea ---------- */
+  #funciones { overflow: hidden; }                              /* la línea sigue hasta el borde de la pantalla, pero no ensancha la página */
+  .ruta { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: clamp(44px, 5vw, 84px); }
+  .ruta li { position: relative; padding-right: clamp(14px, 1.6vw, 30px); }
+  .ruta li::before { content: ""; position: absolute; z-index: 0; left: 0; top: 41px; width: 100%; height: 18px; background: var(--k); transform-origin: 0 50%; }
+  .ruta li:first-child::after, .ruta li:last-child::after { content: ""; position: absolute; top: 41px; height: 18px; width: 50vw; background: var(--k); }
+  .ruta li:first-child::after { right: 100%; margin-right: -1px; }
+  .ruta li:last-child::after { left: 100%; margin-left: -1px; }
+  .ruta .ico { position: relative; z-index: 1; display: grid; place-items: center; width: 100px; height: 100px; margin-left: -6px; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 13px var(--k), 0 0 0 7px var(--bg); }
+  .ruta .ico svg { width: 42px; height: 42px; fill: var(--text); }
+  .ruta h3 { margin-top: 26px; font-size: clamp(23px, 1.75vw, 31px); line-height: 1.02; }
+  .ruta p { margin-top: 9px; font-size: clamp(17px, 1.1vw, 19.5px); line-height: 1.36; color: var(--muted); text-wrap: pretty; }
+  .js .ruta.lista li::before { transform: scaleX(0); }
+  .ruta li:last-child::after { transform-origin: 0 50%; }
+  .js .ruta.lista li:last-child::after { transform: scaleX(0); }
+  .js .ruta.lista.ya li:last-child::after { transform: none; transition: transform .3s linear 1.2s; }
+  .js .ruta.lista .ico { transform: scale(0); }
+  .js .ruta.lista.ya li::before { transform: none; transition: transform .22s linear calc(var(--i) * .2s); }
+  .js .ruta.lista.ya .ico { transform: none; transition: transform .38s cubic-bezier(.3, 1.6, .5, 1) calc(var(--i) * .2s); }
+
+  /* ---------- comparar: dos campos de color, frente a frente. Un interruptor elige con qué (PDF / Rotabus) y los iconos, la situación. Sin JS se ve todo ---------- */
+  #comparar { background: var(--card); padding: clamp(56px, 5vw, 96px) 0 0; }
+  .cmp-cab { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 22px 40px; }
+  .cmp-sw { display: none; }
+  .js .cmp-sw { display: inline-flex; }
+  .cmp-sw button { min-height: 50px; padding: 10px 24px; font-size: 18px; }
+  .cmp-modo + .cmp-modo { margin-top: 56px; }
+  .js .cmp-modo + .cmp-modo { margin-top: 0; }
+  .js .cp-sit { display: none; }
+  .cp-sit { margin: 36px 0 14px; font-size: 26px; }
+  .cmp-intro { margin-top: 24px; max-width: 62ch; color: var(--muted); }
+  .cp-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 34px; }
+  .cp-tabs:empty { display: none; }
+  .cp-tab { display: flex; align-items: center; justify-content: center; gap: 11px; min-height: 68px; padding: 10px 8px; border: 0; border-radius: 16px 16px 0 0; cursor: pointer; background: var(--bg); color: var(--text); font: 700 18px/1.1 var(--body); text-align: center; transition: background .2s, color .2s; }
+  .cp-tab svg { width: 28px; height: 28px; fill: currentColor; flex: none; }
+  @media (hover: hover) { .cp-tab:hover { background: var(--line); } }
+  .cp-tab[aria-selected="true"] { background: var(--text); color: #fff; }
+
+  .vs { --pw: clamp(150px, 17vw, 292px); --anillo: 12px; --izq: #ddd7c8; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 0 minmax(0, 1fr); grid-template-rows: auto auto auto auto; column-gap: clamp(8px, 3vw, 56px); margin-inline: calc(50% - 50vw); padding: clamp(26px, 3.2vw, 54px) max(var(--gutter), calc((100vw - 1240px) / 2)) clamp(34px, 4vw, 64px); background: linear-gradient(90deg, var(--izq) 50%, var(--mar) 50%); }
+  .vs + .vs { margin-top: 0; }
+  .js .vs:not(.on) { display: none; }
+  .vs.in > .vs-lado, .vs.in-d > .vs-lado, .vs.in-i > .vs-lado { animation: entra .34s cubic-bezier(.2, .7, .2, 1); }
+  .vs.in-d > .vs-lado { --dx: 34px; } .vs.in-i > .vs-lado { --dx: -34px; }
+  @keyframes entra { from { opacity: 0; transform: translateX(var(--dx, 0)); } }
+  .vs-lado { grid-row: 1 / span 4; display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; text-align: center; }
+  .vs-a { grid-column: 1; }
+  .vs-b { grid-column: 3; }
+  @supports (grid-template-rows: subgrid) { .vs-lado { display: grid; grid-template-rows: subgrid; gap: 0; justify-items: center; align-items: start; } }
+  .vs-quien { margin-bottom: 22px; font: 900 clamp(24px, 2.4vw, 42px)/1 var(--body); letter-spacing: -.025em; }
+  .vs-vs { grid-column: 2; grid-row: 2; align-self: center; justify-self: center; z-index: 2; pointer-events: none; display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: var(--text); color: #fff; font: 900 25px/1 var(--body); letter-spacing: -.02em; }
+  /* la imagen de cada lado: el teléfono (el marco se dibuja por fuera) o el visor del PDF */
+  .vs .phone { margin: var(--anillo) 0; }
+  .vs .phone > video { opacity: 0; transition: opacity .35s; }
+  .vs .phone > video.on { opacity: 1; }
+  .pdf-slot { align-self: center; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; width: 100%; }
+  .cp-cap { margin-top: 12px; max-width: 100%; text-align: center; font-size: 15.5px; line-height: 1.35; text-wrap: balance; }
+  .phone + .cp-cap, .pdf-slot + .cp-cap { margin-top: 18px; }
+  .cp-abrir { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .cp-abrir svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+  .vs-filas { margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; }
+  .vs-fila { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .vs-txt { max-width: 25ch; font-size: clamp(17px, 1.35vw, 22px); font-weight: 500; line-height: 1.28; text-wrap: balance; }
+  .cp-est { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px; border-radius: 11px; font-size: 17px; font-weight: 800; line-height: 1.1; text-align: center; }
+  .cp-est::before { content: ""; flex: none; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+  .est-si { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.6 8.6l3.6 3.6L13.6 4.4' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background: #0e1b26; color: #fff; }
+  .est-no { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 3.6l8.8 8.8M12.4 3.6l-8.8 8.8' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .est-man { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='%23000'/%3E%3C/svg%3E"); }
+  .est-cam { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.6v12.8M8 1.6a6.4 6.4 0 100 12.8' fill='none' stroke='%23000' stroke-width='2.6'/%3E%3C/svg%3E"); }
+  .est-no, .est-man, .est-cam { box-shadow: inset 0 0 0 2px currentColor; }
+  .cmp-pie { padding: 34px 0 clamp(56px, 6vw, 96px); }
+
+  /* pantallas anchas: el texto por fuera y las capturas hacia el centro; así la comparación entera cabe de un vistazo */
+  @media (min-width: 1241px) {
+    .vs { --pw: clamp(200px, min(16.4vw, calc((100svh - 330px) * .45)), 292px); grid-template-rows: auto; padding: clamp(32px, 2.8vw, 50px) max(var(--gutter), calc((100vw - var(--ancho)) / 2)); }
+    .vs-lado { grid-row: 1; display: grid; grid-template-rows: auto auto 1fr; column-gap: clamp(26px, 2.2vw, 44px); align-items: start; }
+    .vs-a { grid-template: "q d" auto "f d" auto "c d" 1fr / minmax(0, 1fr) auto; justify-items: end; text-align: right; }
+    .vs-b { grid-template: "d q" auto "d f" auto "d c" 1fr / auto minmax(0, 1fr); justify-items: start; text-align: left; }
+    .vs-vs { grid-row: 1; }
+    .vs-quien { grid-area: q; margin: 8px 0 0; font-size: clamp(30px, 2.7vw, 52px); }
+    .vs .phone, .pdf-slot { grid-area: d; }
+    .pdf-slot { grid-template-columns: auto; width: auto; }
+    .vs .cp-cap { grid-area: c; align-self: end; margin: 0 0 6px; text-align: inherit; }
+    .vs-filas { grid-area: f; margin-top: 24px; gap: 22px; }
+    .vs-a .vs-filas, .vs-a .vs-fila { align-items: flex-end; } .vs-b .vs-filas, .vs-b .vs-fila { align-items: flex-start; }
+  }
+
+  /* el visor del PDF, como un lector de verdad: UNA página entera y centrada cada vez. Por los lados no asoma ninguna otra (parecía
+     cortada) y las flechas van en la barra, nunca encima del papel. Se desliza con el dedo, con el ratón, con las flechas o con el teclado */
+  .pdf { --alto: calc(var(--pw) * 20 / 9 + 2 * var(--anillo)); --barra: 48px; --pie: 0px; --aire: 14px; --papel: calc((var(--alto) - var(--barra) - var(--pie) - 2 * var(--aire)) * .7073); container-type: inline-size; display: grid; grid-template: "b m" var(--barra) "h h" minmax(0, 1fr) / minmax(0, 1fr) auto; width: calc(var(--papel) + 2 * var(--aire)); max-width: 100%; height: var(--alto); border-radius: 16px; overflow: hidden; background: #55606a; color: #fff; box-shadow: 0 34px 60px rgba(14, 27, 38, .26); }
+  .pdf-bar { grid-area: b; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 14px; background: #0e1b26; font-size: 14.5px; font-weight: 600; }
+  .pdf-bar svg { width: 18px; height: 18px; flex: none; fill: currentColor; }
+  .pdf-nom, .pdf-corto { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+  .pdf-corto { display: none; }
+  @container (max-width: 400px) { .pdf-nom { display: none; } .pdf-corto { display: block; } }
+  @media (min-width: 761px) { @container (max-width: 302px) { .pdf-corto span { display: none; } .pdf-bar { padding: 0 10px; } .pdf-fl { width: 44px; } } }
+  .pdf-mando { grid-area: m; display: none; background: #0e1b26; }
+  .js .pdf-mando { display: flex; }
+  .pdf-pag { align-self: center; min-width: 62px; text-align: center; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .pdf-pag b { font-weight: 900; }
+  .pdf-fl { display: grid; place-items: center; width: 48px; padding: 0; border: 0; background: #263846; color: #fff; cursor: pointer; transition: background-color .15s, color .15s; }
+  .pdf-fl svg { width: 26px; height: 26px; fill: currentColor; }
+  .pdf-fl:active { background: var(--mar); color: #0e1b26; }
+  .pdf-fl:focus-visible { outline: 3px solid var(--mar); outline-offset: -4px; }
+  .pdf-fl:disabled { background: none; color: rgba(255, 255, 255, .35); cursor: default; }
+  @media (hover: hover) { .pdf-fl:not(:disabled):hover { background: var(--mar); color: #0e1b26; } }
+  .pdf-hojas { grid-area: h; display: flex; gap: 24px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; user-select: none; -webkit-user-select: none; }
+  .pdf-hojas::-webkit-scrollbar { display: none; }
+  .pdf-hojas:focus-visible { outline: 3px solid var(--mar); outline-offset: -4px; }
+  .pdf-hojas.asida { scroll-snap-type: none; }
+  @media (hover: hover) and (pointer: fine) { .js .pdf-hojas { cursor: grab; } .js .pdf-hojas.asida { cursor: grabbing; } }
+  .hoja { flex: none; display: grid; place-items: center; width: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+  .hoja img { width: min(var(--papel), calc(100% - 2 * var(--aire))); height: auto; aspect-ratio: 800 / 1131; border-radius: 3px; background: #fff; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); }
+  .cr-lista { margin-top: 8px; max-width: 70ch; color: var(--muted); font-size: 17px; line-height: 1.45; }
+
+  /* ---------- de día y de noche: dos capas iguales; la de noche se ve a la derecha del tirador ---------- */
+  .dn { --x: 50%; --sol: #ffc93c; position: relative; overflow: hidden; background: var(--sol); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .dn-capa { position: relative; padding: clamp(60px, 7vw, 112px) 0 clamp(64px, 7vw, 116px); }
+  .dn-noche { position: absolute; inset: 0; background: #0e1b26; color: #fff; clip-path: inset(0 0 0 var(--x)); }
+  .dn-in { --pw: clamp(208px, 17.5vw, 300px); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(28px, 6vw, 120px); }
+  .dn h2 { font-size: clamp(46px, 4.9vw, 94px); line-height: .9; }
+  .dn-iz, .dn-de { display: grid; gap: 22px; min-width: 0; }
+  .dn-iz { justify-items: start; }
+  .dn p { font-size: clamp(18px, 1.4vw, 23px); font-weight: 500; line-height: 1.34; text-wrap: pretty; }
+  .dn-iz p { max-width: 24ch; }
+  .dn-de h3 { font-size: clamp(27px, 2.4vw, 44px); line-height: .98; }
+  .dn-de small { font-size: 15.5px; line-height: 1.4; font-weight: 500; }
+  .wid { width: min(100%, 470px); aspect-ratio: 1080 / 700; border-radius: 26px; overflow: hidden; }
+  .wid img { width: 100%; height: 100%; object-fit: cover; }
+  .dn .phone { box-shadow: 0 0 0 10px #06080c, 0 0 0 11.5px #3b4552; }
+  .dn-t { position: absolute; z-index: 4; top: 0; bottom: 0; left: var(--x); width: 0; cursor: ew-resize; }
+  .dn-t::before { content: ""; position: absolute; inset: 0 auto 0 -2px; width: 4px; background: #fff; }
+  .dn-t span { position: absolute; left: 0; top: 50%; display: flex; align-items: center; justify-content: center; gap: 13px; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; background: #fff; color: #0e1b26; }
+  .dn-t span::before, .dn-t span::after { content: ""; border: solid transparent; border-width: 9px 11px; }
+  .dn-t span::before { border-left-width: 0; border-right-color: currentColor; }
+  .dn-t span::after { border-right-width: 0; border-left-color: currentColor; }
+  .dn-t:focus-visible { outline: none; }
+  .dn-t:focus-visible span { outline: 4px solid #0e1b26; outline-offset: 4px; }
+
+  /* ---------- probarla: se vuelve al mar ---------- */
+  #probar { background: var(--mar); }
+  .pr-in { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: end; gap: 36px clamp(32px, 6vw, 120px); }
+  #probar h2 { font-size: clamp(50px, 8.4vw, 156px); line-height: .88; }
+  #probar p { font-size: clamp(18px, 1.4vw, 23px); font-weight: 500; line-height: 1.38; max-width: 36ch; text-wrap: pretty; }
+  #probar .correo { display: block; margin-top: 22px; }
+  #probar .actions { margin-top: 20px; }
+  #probar .gm { margin-top: 18px; font-size: 17px; }
+  #probar .gm a { font-weight: 700; text-underline-offset: 3px; }
+  .foot-2 { flex-basis: 100%; max-width: 100ch; font-size: 14.5px; line-height: 1.45; }
+
+  /* ===================== pantallas medianas y móvil ===================== */
+  @media (max-width: 1240px) {
+    .banda { display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+    .banda::-webkit-scrollbar { display: none; }
+    .reloj { flex: none; padding-right: 26px; }
+    .bl { flex: 0 0 auto; width: 158px; scroll-snap-align: start; }
+    .bl.todas { width: 104px; }
+    .ruta { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 52px; }
+    .ruta li:nth-child(3)::after, .ruta li:nth-child(4)::after { content: ""; position: absolute; top: 41px; height: 18px; width: 50vw; background: var(--k); }
+    .ruta li:nth-child(3)::after { left: 100%; margin-left: -1px; }
+    .ruta li:nth-child(4)::after { right: 100%; margin-right: -1px; }
+  }
+  @media (max-width: 1100px) { .nav-links li:not(:last-child) { display: none; } }
+  @media (max-width: 1000px) {
+    /* portada: el titular sobre el mar; debajo, el plano con el teléfono delante */
+    .hero { background: var(--mar); }
+    .hero-in { display: block; width: 100%; min-height: 0; padding: 0; }
+    .hero-text { padding: 88px var(--gutter) 34px; }
+    .hero h1 { margin-top: 10px; font-size: clamp(54px, 16.6vw, 118px); }
+    .intro { margin-top: 16px; max-width: 34ch; }
+    .hero-esc { position: relative; overflow: hidden; background: var(--bg); padding: clamp(104px, 27vw, 190px) 0 34px; }
+    .hero-esc .hero-demo { position: relative; z-index: 1; --pw: min(64vw, 300px); }
+    .hmapa { z-index: 0; top: -13%; left: 50%; width: auto; height: 113%; aspect-ratio: 4772 / 3307; transform: translateX(-60.8%); }
+    .hero-demo .dnav { background: var(--card); }
+    .hero-demo .dnota span { display: inline-block; padding: 5px 12px; border-radius: 9px; background: var(--card); }
+    .vmapa .rio, .vmapa.una .agua { display: none; }
+    .rt { stroke-width: 15; } .rb { stroke-width: 21; }
+    /* en el móvil: líneas, plano, hora y tablero, en ese orden: se arrastra la hora y se ve cambiar lo de arriba y lo de abajo */
+    #lineas { display: flex; flex-direction: column; }
+    .banda-c { position: static; }
+    .vivo-esc, .vivo-in { display: contents; }
+    .vivo-t, .tabl { width: min(var(--ancho), 100% - 2 * var(--gutter)); margin-inline: auto; }
+    .vivo-t { order: 1; padding-top: 34px; } .vmapa-c { order: 2; } .dock { order: 3; } .tabl { order: 4; } .fuente-c { order: 5; }
+    .vmapa-c { position: relative; overflow: hidden; height: clamp(280px, 78vw, 520px); margin-top: 6px; }
+    .tabl { padding: 26px 0 0; background: none; border-radius: 0; }
+    .dia-c { display: flex; flex-direction: column; gap: 0; padding: 20px 0 22px; }
+    .dia-c .seg { grid-template-columns: auto auto auto; align-self: stretch; }
+    .dia-c .seg button { padding: 8px 6px; min-height: 44px; text-align: center; font-size: 15.5px; }
+    .dia-c .der { order: 3; display: flex; margin-top: 10px; }
+    .dia-c .bot { flex: 1; padding-inline: 8px; font-size: 16px; white-space: nowrap; }
+    .vs { --pw: clamp(150px, 27vw, 250px); }
+    .cp-tab { flex-direction: column; gap: 6px; min-height: 84px; }
+    .dn-in { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 44px; --pw: min(66vw, 280px); }
+    .dn-iz, .dn-de { justify-items: center; text-align: center; }
+    .dn-iz p, .dn-de p { max-width: 30ch; }
+    .pr-in { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (min-width: 1001px) { .elegida .vivo-t .lead { opacity: 0; } }          /* con una línea elegida, el plano necesita ese sitio */
+  @media (min-width: 1001px) and (max-height: 1000px) { .vivo-in { padding-block: 30px; } .sal li { min-height: 44px; } }
+  @media (min-width: 1001px) { .hero-esc { display: contents; } .vmapa-c { position: absolute; inset: 0; overflow: hidden; } }
+  @media (max-width: 760px) {
+    .banda { min-height: 100px; }
+    .bl { width: 142px; padding: 10px 12px; }
+    .tira { grid-template-columns: 40px minmax(0, 1fr); padding-top: 54px; }
+    .tira-l { grid-template-rows: repeat(7, 26px); }
+    .tira-z { height: 182px; }
+    .tira-z path { stroke-width: 2; }
+    /* qué hace: la línea baja por la izquierda, como en el cartel de la parada */
+    .ruta { grid-template-columns: minmax(0, 1fr); row-gap: 0; margin-top: 34px; }
+    .ruta li { display: grid; grid-template-columns: 66px minmax(0, 1fr); column-gap: 18px; align-content: start; padding: 0 0 34px; }
+    .ruta li::before { left: 27px; top: 0; width: 12px; height: 100%; transform-origin: 50% 0; }
+    .ruta li:last-child::before { height: 40px; }
+    .ruta li:first-child::after, .ruta li:last-child::after, .ruta li:nth-child(3)::after, .ruta li:nth-child(4)::after { display: none; }
+    .ruta .ico { grid-row: 1 / span 2; width: 66px; height: 66px; margin: 0; box-shadow: inset 0 0 0 9px var(--k), 0 0 0 5px var(--bg); }
+    .ruta .ico svg { width: 29px; height: 29px; }
+    .ruta h3 { margin-top: 7px; font-size: 25px; }
+    .ruta p { margin-top: 4px; font-size: 18px; }
+    .js .ruta.lista li::before { transform: scaleY(0); }
+    /* comparar */
+    .cmp-cab { grid-template-columns: minmax(0, 1fr); }
+    .seg.cmp-sw { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+    .cmp-sw button { padding: 10px 8px; font-size: 17px; }
+    .cp-tabs { gap: 5px; margin-top: 24px; margin-inline: calc(var(--gutter) * -1 + 8px); }
+    .cp-tab { flex-direction: column; gap: 6px; min-height: 80px; padding: 12px 2px 10px; border-radius: 14px 14px 0 0; font-size: 14.5px; }
+    .cp-tab svg { width: 26px; height: 26px; }
+    .vs { --pw: clamp(104px, 37vw, 176px); --anillo: 8px; column-gap: 7px; padding: 24px 10px 34px; }
+    .vs-vs { width: 46px; height: 46px; font-size: 17px; }
+    .vs-quien { margin-bottom: 14px; }
+    .vs .phone { --marco: 6px; border-radius: 13px; box-shadow: 0 0 0 6px #06080c, 0 0 0 7px #3b4552; }
+    .vs .phone::after { top: 6px; width: 6px; height: 6px; }
+    .phone + .cp-cap, .pdf-slot + .cp-cap { margin-top: 16px; }
+    .cp-cap { font-size: 14px; }
+    .vs-filas { margin-top: 14px; gap: 16px; }
+    .vs-txt { font-size: 16.5px; }
+    .cp-est { padding: 8px 11px; font-size: 15.5px; }
+    /* en el móvil, las flechas y el contador van debajo del papel; así el visor mide lo mismo que el teléfono de al lado */
+    .pdf { --barra: 36px; --aire: 9px; grid-template: "b" var(--barra) "h" minmax(0, 1fr) "m" var(--pie) / minmax(0, 1fr); border-radius: 12px; box-shadow: none; }
+    .js .pdf { --pie: 44px; }
+    .pdf-bar { padding: 0 10px; gap: 6px; font-size: 13px; }
+    .pdf-bar svg { width: 16px; height: 16px; }
+    .pdf-hojas { gap: 12px; }
+    .pdf-pag { flex: 1; min-width: 0; }
+    .pdf-fl { flex: none; width: max(44px, 28%); }
+    .dn-t span { width: 60px; height: 60px; margin: -30px 0 0 -30px; gap: 10px; }
+    .dn-t span::before, .dn-t span::after { border-width: 7px 9px; }
+    .dn-t span::before { border-left-width: 0; } .dn-t span::after { border-right-width: 0; }
+    .wid { border-radius: 20px; }
+  }
+  @media (max-width: 480px) { .hero .btn { flex: 1 1 auto; padding-inline: 14px; } }
+  /* el título de «Líneas» dice la hora («a las 20:09»): cabe siempre en una línea, o el mapa y la barra darían un salto bajo el dedo */
+  @media (max-width: 440px) { .vivo-t h2 { font-size: min(38px, calc((100vw - 2 * var(--gutter)) / 10.2)); } }
+  @media (pointer: coarse) { .cp-abrir { min-height: 44px; margin-block: -12px; } .bp-res li { padding-block: 3px; } .bp-l .ln { min-width: 44px; height: 44px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .js .hero .rt, .js .hero .rb { stroke-dashoffset: 0; }
+    .js .ruta.lista li::before, .js .ruta.lista .ico { transform: none; }
+  }
+</style>
+</head>
+<body>
+<a class="saltar" href="#lineas">Ir al contenido</a>
+
+<!-- Iconos: los de la app (los mismos del código de ZaidMove) y alguno propio. Se usan con <svg><use href="#i-…"/></svg>.
+     Plano: la costa y los ríos salen de OpenStreetMap; el trazado de las 7 líneas y las paradas, de los datos de la app.
+     Unidades del plano: 1 = 5 metros. Cómo se rehace: ver README. -->
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M20.5,3l-0.16,0.03L15,5.1 9,3 3.36,4.9c-0.21,0.07 -0.36,0.25 -0.36,0.48L3,20.5c0,0.28 0.22,0.5 0.5,0.5l0.16,-0.03L9,18.9l6,2.1 5.64,-1.9c0.21,-0.07 0.36,-0.25 0.36,-0.48L21,3.5c0,-0.28 -0.22,-0.5 -0.5,-0.5zM10,5.47l4,1.4v11.66l-4,-1.4L10,5.47zM5,6.46l3,-1.01v11.7l-3,1.16L5,6.46zM19,17.54l-3,1.01L16,6.86l3,-1.16v11.84z"/></symbol>
+  <symbol id="i-bus" viewBox="0 0 24 24"><path d="M12,2c-4.42,0 -8,0.5 -8,4v10c0,0.88 0.39,1.67 1,2.22L5,20c0,0.55 0.45,1 1,1h1c0.55,0 1,-0.45 1,-1v-1h8v1c0,0.55 0.45,1 1,1h1c0.55,0 1,-0.45 1,-1v-1.78c0.61,-0.55 1,-1.34 1,-2.22L20,6c0,-3.5 -3.58,-4 -8,-4zM17.66,4.99L6.34,4.99C6.89,4.46 8.31,4 12,4s5.11,0.46 5.66,0.99zM18,6.99L18,10L6,10L6,6.99h12zM17.66,16.73l-0.29,0.27L6.63,17l-0.29,-0.27C6.21,16.62 6,16.37 6,16v-4h12v4c0,0.37 -0.21,0.62 -0.34,0.73z"/><circle cx="8.5" cy="14.5" r="1.5"/><circle cx="15.5" cy="14.5" r="1.5"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><path d="M11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12S17.52,2 11.99,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8zM12.5,7L11,7v6l5.25,3.15 0.75,-1.23 -4.5,-2.67z"/></symbol>
+  <symbol id="i-andar" viewBox="0 0 24 24"><path d="M13.5,5.5c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM9.8,8.9L7,23h2.1l1.8,-8 2.1,2v6h2v-7.5l-2.1,-2 0.6,-3C14.8,12 16.8,13 19,13v-2c-1.9,0 -3.5,-1 -4.3,-2.4l-1,-1.6c-0.56,-0.89 -1.68,-1.25 -2.65,-0.84L6,8.3V13h2V9.6l1.8,-0.7"/></symbol>
+  <symbol id="i-campana" viewBox="0 0 24 24"><path d="M12,22c1.1,0 2,-0.9 2,-2h-4c0,1.1 0.9,2 2,2zM18,16v-5c0,-3.07 -1.63,-5.64 -4.5,-6.32V4c0,-0.83 -0.67,-1.5 -1.5,-1.5s-1.5,0.67 -1.5,1.5v0.68C7.64,5.36 6,7.92 6,11v5l-2,2v1h16v-1l-2,-2zM16,17H8v-6c0,-2.48 1.51,-4.5 4,-4.5s4,2.02 4,4.5v6z"/></symbol>
+  <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M18,11c0,0.67 0,1.33 0,2c1.2,0 2.76,0 4,0c0,-0.67 0,-1.33 0,-2C20.76,11 19.2,11 18,11z"/><path d="M16,17.61c0.96,0.71 2.21,1.65 3.2,2.39c0.4,-0.53 0.8,-1.07 1.2,-1.6c-0.99,-0.74 -2.24,-1.68 -3.2,-2.4C16.8,16.54 16.4,17.08 16,17.61z"/><path d="M20.4,5.6C20,5.07 19.6,4.53 19.2,4c-0.99,0.74 -2.24,1.68 -3.2,2.4c0.4,0.53 0.8,1.07 1.2,1.6C18.16,7.28 19.41,6.35 20.4,5.6z"/><path d="M4,9c-1.1,0 -2,0.9 -2,2v2c0,1.1 0.9,2 2,2h1v4h2v-4h1l5,3V6L8,9H4zM9.03,10.71L11,9.53v4.94l-1.97,-1.18L8.55,13H8H4v-2h4h0.55L9.03,10.71z"/><path d="M15.5,12c0,-1.33 -0.58,-2.53 -1.5,-3.35v6.69C14.92,14.53 15.5,13.33 15.5,12z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></symbol>
+  <symbol id="i-pin-off" viewBox="0 0 24 24"><path d="M12 6.5c1.38 0 2.5 1.12 2.5 2.5 0 .74-.33 1.39-.83 1.85l3.63 3.63c.98-1.86 1.7-3.8 1.7-5.48 0-3.87-3.13-7-7-7-1.98 0-3.76.83-5.04 2.15l3.19 3.19c.46-.52 1.11-.84 1.85-.84zm4.37 9.6l-4.63-4.63-.11-.11L3.27 3 2 4.27l3.18 3.18C5.07 7.95 5 8.47 5 9c0 5.25 7 13 7 13s1.67-1.85 3.38-4.35L18.73 21 20 19.73l-3.63-3.63z"/></symbol>
+  <defs>
+    <path id="mar" fill-rule="evenodd" d="M-5 1894l1 1401q-0 16 16 16l1996 2q16-0 8-14l-50-93q-8-14-13-29l-30-87q-5-15-14-29l-12-19q-5-8-14-11q-9-3-6-12l2-8q3-11 2-23q-2-13-7-24l-6-15q-5-13-14-23l-6-8q-2-3-1-5q2-3 1-6l-1-3q-3-7-7-12l-18-25q-9-13-23-21l-6-4q-13-9-24-20l-3-4q-11-12-25-19l-33-15q-6-3-13-4q-7-1-14 1l-29 6q-16 3-30 11l-13 8q-3 1-5-1q-3-2-6-2l-40 3q-6 0-9-5q-3-5-8-7l-8-3q-14-6-7-19l4-7q8-14 6-30l-1-14q-1-12-10-22l-4-4q-5-5-10 0q-5 5-12 2q-6-4-4-11l5-16q3-10 9-18l2-3q3-4 8-2q5 3 9-1l3-3q7-6 11-14l6-12q7-14 22-18l19-4q15-4 29-12l3-2q11-6 24-10l5-2q8-2 11 6q3 7 9 13l2 2q9 7 20 9l8 2q16 3 31 0l60-14q6-1 8-6l1-1q2-5 7-7q5-2 3-7l-4-8q-7-12 3-22l54-59q8-9 20-14q12-4 25-4l27-1q16 0 27-11l38-36q3-2 6 0q3 1 2 5q-1 3-3 5l-32 29q-12 10 4 10l26 1q5-0 7 4q3 4-2 6l-8 5q-5 3-8-1q-3-4-8-4l-28 0q-8 0-14 6l-2 2q-4 3-5 8l0 1q-0 4-4 4q-4-0-7 2l-6 6q-9 9-1 19l5 6q3 4-2 4q-4 0-7-3l-3-4q-7-7-13 0l-5 5q-10 9-1 19q8 10-1 20l-100 106q-2 2-1 5q2 3-1 5l-2 2q-4 3 0 8l28 32q11 12 24 3l10-6q13-8 24-20l14-13q3-2 2-5q-1-3 1-5l3-3q2-1 4 0q2 1 4-1l58-57q2-2 0-4q-1-3 1-4l1-1q2-1 4 2l21 39q1 2 4 2q3-1 4 2l0 1q1 3-2 5l-5 5q-7 7-18 7l-4 0q-14 0-25 10l-34 31q-12 11-1 22l3 3q12 11 23 0l39-36q5-5 9 1q3 5-1 9l-27 27q-4 4 0 8q4 5 2 10l-2 5q-1 3 1 5q3 2 6 1l3-2q7-3 12 2l3 2q7 7 15 0l78-78q5-5 11-8q6-3 5-10l-20-118q-3-15 13-19l20-4q13-3 25-9q12-6 17 6l63 170q5 15-10 12l-56-11q-14-3-27 0l-1 0q-13 2-19 13l-4 7q-3 4-2 9q1 5 6 7l3 2q4 1 1 4q-3 3-2 7q1 4-3 3l-3-1q-5-0-6-5q-1-5-6-7l-3-1q-9-3-15 3l-10 10q-11 11-15 25q-5 14 10 18l17 5q9 3 8 12q-2 9-11 7l-64-13l-12-1q-4-0-8 2q-3 2-1 5l45 55q10 12 24 4l21-11q9-5 14 4l4 6q2 2-1 5q-2 2-1 5l1 4q1 4 4 4q4 1 3 4l-1 2q-1 5 0 10l4 12q3 9 10 14l1 0q7 5 16 7l5 1q4 0 5 4q-0 4-3 7l-9 7q-9 7-2 16l4 7q2 3 1 6q-2 4-1 7l57 157q6 15 14 29l13 19q8 13 21 23l7 5q8 7 19 7l5 0q6-0 7 6q0 6 6 7l5 2q8 2 16 0l5-1q3-1 5 2q2 3 3 0l0-1q2-3 6-4l1-1q4-1 4-5l0-2q-1-7 5-9l16-7q3-1 7 0q3 1 4 5l1 1q1 6-4 9l-1 1q-5 4-9 9l-13 22q-4 7-1 14q3 7 9 12l6 4q6 4 3 11q-4 7 4 7l449 0q16-0 2-8l-68-38q-7-4-16-6q-8-1-12 7l-3 6q-3 6-6 1q-3-6 0-11l5-8q9-14 23-21l32-17q6-3 13-4l3 0q5-1 7 3q2 5 6 2l1 0q5-2 4-8q-1-6 5-8l56-20q7-3 5-10q-3-7-10-4l-74 28q-12 4-25 5q-13 0-26 4l-34 9q-5 1-10-1q-6-2-11-2l-19 3q-16 2-23-12l-8-15q-7-15 7-22l19-11q9-5 4-13q-4-9-13-4l-29 14q-14 7-21-7l-2-4q-7-14 6-23l13-10q12-9-2-2l-5 2q-9 4-15-4l-3-4q-3-4-7-3q-4 1-7 4l-1 2q-4 5-7-1q-3-6 1-11l11-12q6-7 4-15q-2-8 7-10l79-11q16-2 14-18l-1-2q-1-15-16-13l-10 2q-4 0-6-3q-2-4-6-3l-69 5q-6 1-11-1l-3-1q-3-1-3-4q1-3-2-4l-73-22q-15-5-21-20l-27-80q-5-15 11-20l17-4q15-5 14-21l-5-46q-0-2-3-3q-2-0-3-2l0-3q-1-4-6-3l-40 7q-8 2-10-7q-2-9 7-10l27-6q15-3 31 1l19 4q12 3 23 10q11 7 24 7l170 4q16 0 29 9l68 42q14 8 29 13l14 5q15 5 31 7l15 2q16 2 32-1l25-4l45 0q16-1 31-5l18-4q15-4 30-10l18-8q15-6 27-17l8-6q11-11 20-25l21-34q8-13 14-28l45-116l45-93q7-15 11-30l44-166l16-106l15-58q4-16 6-31l2-35q2-16-1-31l-3-18q-3-16-12-29l-52-72q-9-13-22-23l-33-26q-9-8-14-18q-5-11-4-22l2-12q1-16 8-30l3-5q7-15 17-27l30-37q11-12 24-21l154-108q13-9 29-8l3 0q16 1 31 8l95 42q12 6 22 14l3 2q8 6 12 15q5 9 4 19l0 4q-0 13-8 24l-58 79l-126 130q-11 12-14 27l-3 18q-1 7 3 12l2 2q3 4 7 1q4-4 6 1l1 2q4 7 12 8l37 8q5 1 7-3q3-4 8-5l3 0q8-1 14-6q6-5 10-11l6-8q9-14 25-17l76-15q16-3 31-9l43-19q15-6 28-16l43-31q13-9 9 7l-18 72q-4 16-4 32l0 10q1 9 5 17q4 8 11 15l6 5q11 10 26 17l39 20l86 29l27 6q16 3 32 2l5-1q16-1 31-7l16-5l16-8q14-7 26-17l20-19l12-16q10-12 13-28l4-13q2-12 1-24q-1-11-5-23l-2-6q-3-9-9-18q-5-8-15-11q-10-2-20-1l-4 1q-15 3-29 9l-9 4q-12 5-25 5q-13 1-26-3l-5-1q-15-4-29-12l-9-6q-8-5-13-15l-1-3q-3-6 1-12q4-6 10-8l32-7q15-4 28-13l1-1q12-10 22-23l32-45l24-48q7-14 18-26l50-56q11-12 26-17l15-5q5-1 9 2q4 3 5 8l3 8q4 12 13 23q9 11 22 16q14 4 28 0l6-1q11-3 15-13l3-6q2-3-1-6q-3-3-6-2l-5 1q-9 3-18 2l-2 0q-12-1-19-11l-13-18q-8-11-18-19q-10-9-23-9l-4 0q-12 1-23 5q-11 4-19 13l-49 53q-11 12-18 26l-41 72l-27 38q-7 10-17 18q-9 8-22 10l-29 6q-15 3-24 15l-4 4q-6 7-6 17q-0 10 5 19l11 17q8 14 21 24l3 2q13 10 29 12l21 4q16 2 31-3l45-13q7-3 14-2l2 1q5 0 9 5q4 4 4 10l1 16q1 16-3 32l-1 4q-4 13-12 23l-1 1q-8 10-17 19q-10 8-21 12l-36 13q-16 5-31 4l-20-2q-16-1-31-7l-86-33l-25-12q-9-4-16-10q-8-7-13-15l-4-6q-4-7-4-15q-1-8 2-16l27-88q4-13 1-26l-1-6q-2-8-8-12q-5-5-13-5l-13 1q-13 1-24 6q-12 5-22 13l-72 53q-6 5-12 0q-6-5-12-1l-11 5q-14 8-29 10l-26 3q-16 2-31 9l-44 20q-12 5-25 7l-2 0q-12 2-14-9q-3-11 5-19l62-58l69-75l42-61q4-7 6-15q2-8 1-16l-1-7q-2-16-12-28l-11-13q-10-12-24-18l-56-24l-24-14q-14-8-29-12l-31-8q-6-1-12 0l-3 0q-3 1-5 4q-2 3-5 3l-6 1q-9 1-16 7l-57 45l-102 66q-4 3-6 8q-2 5-7 8l-19 17q-12 10-22 23l-27 33q-5 6-6 15l-1 5q-0 3-3 5q-3 1-4 5l-4 42q-2 16 10 27l74 74q11 12 20 25l14 22q7 10 10 22l1 3q3 9-6 5q-9-4-16 2l-4 3q-4 4-8 0q-5-4-10-1l-7 3q-12 5-23-4l-10-8q-8-7-17-3q-10 4-8-6l0-6q1-6-4-9q-5-3-10-2l-22 2q-7 1-11 5l-3 3q-2 2-3 0q-2-3 0-5l5-8q2-2 1-6q-0-3-4-3l-19 2q-6 1-7-5q-1-6 2-11l1-2q2-5-2-1q-4 3-4 8l-1 1q-0 7 4 11l1 0q5 5 12 3l4-1q9-3 6 6l-2 4q-2 5 2 9q4 4 9 1l2-3q8-6 17-6l16 1q4 0 5 3q1 3-1 6l-2 4q-3 4 0 10q2 5 7 3l6-1q12-3 20 5l13 11q4 3 10 3q5 0 9-4l0-1q4-4 9-2l6 1q7 3 11-3l1-2q3-4 8-5q5-2 9 2l1 0q4 4 4 10q1 6 6 9l1 2q7 4 8 12l2 38q1 16-4 31l-30 98l-23 105q-3 15-9 30l-27 67q-6 14-9 30l-3 16q-3 16-10 31l-40 93l-25 85q-4 15-12 29l-13 20q-3 7 4 5l0-1q7-1 4 5q-4 6-8 11l-2 2q-7 8-15 13l-6 4q-14 8-29 12l-8 3q-10 2-12-7q-3-9-10-15l-4-4q-12-10-16-25l-3-8q-4-15 7-26l49-47q3-3 4-7q1-4-2-6l-12-5q-3-2-3 1q-1 4 2 5l5 2q2 1 2 3q0 2-1 4l-48 46q-12 11-8 26l3 12q4 16 14 28l7 8q8 9 4 19q-4 11-15 14l-6 2q-16 5-32 6l-20 2q-9 0-17-2q-9-2-16 4q-7 5-16 7l-8 1q-8 1-16 0q-8-0-14-5l-14-13q-12-10-13-26l-2-22q-1-16 5-31l10-21q7-14 9-30l3-21q3-16 9-30l21-48q6-15 7-30l4-52q2-15 6-31l54-204l31-256l3-111q1-16-2-32l-18-84q-4-15-10-30l-12-27q-7-15-17-27l-10-14q-10-12-22-22l-42-34q-13-10-23 2l-29 36q-11 12-23 2l-25-23q-4-3-10-2l-3 0q-2 0-3-2q-1-2 1-4l29-35q3-3 8-5q5-1 8-5l134-158q11-12 18-26l47-86l71-118q9-14 24-10l30 8q14 4 28 4l13 0l16-2q16-2 31-6l38-12q15-4 31-6l11-1q16-2 30 5l14 6q15 7 27 18l14 12q7 6 10 15q3 9 10 16l51 50l19 24q7 10 17 15q9 6 21 7l1 0q12 1 22-6l8-7q13-9 22-23l16-24q6-10 17-15q11-4 22-6l126-19l133-14l181-42l65-22q15-5 31-2l33 5l46 12q15 5 19 20l3 17q1 5 6 6q5 2 7-2q3-5 2-10l-1-8q-2-14 11-15l27-4q12-1 20-10q8-8 14-18l18-31q8-14 22-5l32 20q6 3 12 4q6 2 12 0l9-3q7-2 12-8q5-5 7-12l7-27q3-12 12-21l1-1q8-8 17-1q9 7 14 17l15 28q6 13 17 22q11 8 25 12l4 0q10 3 21 1l3-1q8-2 13-7q6-6 7-13l2-10q3-16 1-32l-1-9q-2-16-7-31l-10-31q-5-16-14-29l-17-24q-9-13-22-23l-27-21q-10-8-13-20l0-3q-2-9 4-16l1-1q4-6 11-7q7-1 14-1l1 0q9 1 16 5l15 8q12 7 26 11l3 0q11 3 22 1l2 0q9-2 16-7q7-6 8-15l3-17q2-11-2-20q-4-9-11-17l-43-44q-4-5-7-11q-3-7-2-14l4-18q3-15 13-28l32-37q10-12 15-27l2-8q4-12 1-25q-3-12-9-23l-1-1q-7-11-16-20l-8-9q-5-5-3-11q2-7-2-13l-11-18q-4-6-5-13q-1-7 3-13l0-1q4-4 10-6q6-2 11 0l59 10q12 3 25-1q12-4 23-12l5-4q10-7 13-18q3-11 2-22l-3-13q-2-16-10-30l-24-39q-6-11-7-24q-0-13 8-23l10-10q11-12 25-5l30 16q11 6 11-7q0-13-11-20l-17-9q-9-5-19-8l-3 0q-7-2-14 0q-8 2-13 8l-16 21q-10 13-11 29l0 11q-1 16 7 30l17 29q7 14 12 29l4 11q2 7 0 15q-2 7-8 11l-11 7q-12 7-27 5q-14-1-28-6l-43-14q-8-3-17-3q-8 1-13 7l-9 13q-6 8-9 17q-3 10-3 20l-2 35q-0 7 4 13q4 6 10 10l13 5q12 6 23 15l1 0q10 8 16 20l3 6q3 6 3 12q1 7-1 14l0 1q-2 9-8 15l-35 42q-11 12-16 27l-6 14q-4 11-4 22q0 12 6 22l5 9q3 6 9 10q6 5 11 10l36 45q3 4 4 9l0 1q0 4-1 7q-1 3-5 4l-3 1q-6 2-11-1l-32-14q-15-6-31-8l-8-1q-15-1-28 4l-9 4q-5 2-9 6q-4 5-5 10l-2 15q-2 14 1 28q2 14 14 22l25 20q12 10 22 23l17 26q9 13 14 28l12 37q5 13 6 27l0 4q1 9-3 18l-2 4q-2 4-7 5q-5 1-9-2l-8-5q-12-8-18-21l-10-23q-5-12-12-22l-1 0q-7-9-18-14l-2-1q-9-3-18-3q-10 1-18 5l-2 1q-10 6-17 15l0 1q-8 10-12 22l-6 16q-6 16-19 7l-23-15q-11-7-25-6l-3 0q-10 1-18 7q-9 6-14 16l-13 25q-6 11-17 18l-3 2q-8 5-18 6q-10 1-19-3l-59-21q-15-5-31-8l-1 0q-16-3-32-1l-6 1q-16 2-31 6l-83 26l-272 41l-140 25q-16 3-30 11l-14 7q-14 7-24 20l-29 33q-11 13-18-2l-25-48q-8-14-18-26l-19-25q-10-13-24-21l-53-31q-14-9-30-11l-13-1q-16-2-32 1l-74 19q-15 4-31 1l-44-8q-15-2-30 3l-21 7q-9 4-17 10q-7 6-12 14l-91 152l-145 174q-3 4-9 6q-6 1-10 5l-20 23q-10 12-22 2l-8-7q-10-9-22-15q-13-6-27-8l-19-4q-4-1-8-1q-4 0-5 4l0 1q-2 4-6 3l-15-1q-16-1-30 7l-52 27q-8 4-13 12q-4 8-3 17l0 2q2 12 13 15l9 3q4 1 4 5q-1 4-5 3l-9-2q-13-3-17 9l-9 24q-2 5 1 8q4 4-1 6l-27 11q-15 6-29-1l-10-4q-4-2 0-3l1 0q3-1 4-4q1-3 4-2l4 1q8 2 10-5l13-37q4-11-7-15l-1-1q-11-3-22-3l-12 1l-13 0q-12 1-22 5q-11 5-6 16l16 36q1 2 3 3q3 1 2 3l-2 7q-3 10 6 13l32 11q4 1 4 5q-1 4-5 3l-90-33q-15-6-24-19l-3-6q-9-13-24-16l-12-2q-8-1-16 2l-1 0q-6 2-10 8q-4 5-11 6l-2 0q-10 2-17-5l-15-14q-12-11-16-26l-5-18q-3-12-13-18q-10-6-13-17l-20-88l-29-82l-68-146l-43-76q-8-14-18-26l-42-53l-41-37q-4-4-9-2q-5 1-7-4l-10-26q-5-15-15-28l-16-20q-10-13-22-23l-22-16q-12-9-27-15l-51-19q-15-6-25-19l-13-17q-10-13-24-22l-34-23q-11-7-24-11q-12-5-25-4l-38 2q-16 1-31 6l-20 7q-4 1-7 4q-3 3-4 8l-2 13q-1 8-8 9q-8 2-12-4l-13-15q-10-12-23-22l-28-21q-3-2-1-6q2-3 0-7l-4-5q-5-9-13-16l-29-28q-6-6-5-14l1-5q1-4-3-6q-3-2-7-2l-26-4q-16-2-30 6l-7 4q-7 4-10-4q-3-8-10-11l-6-2q-14-6-28-10l-94-24q-16-4-28 6l-9 7q-12 9-2 22l39 48q3 4 1 7q-2 4-5 0l-45-49q-10-12-23-3l-10 8q-5 3-5 9q0 5 4 10l42 50q3 5 0 10q-4 5-8 0l-44-49q-11-12-22-1l-2 1q-11 12-1 24l114 141q7 10-1 18q-8 9-16 0l-134-164q-3-5-5-11q-1-6 1-12l19-54q4-10-5-16q-8-6-18-10l-12-4q-15-6-31-8l-62-7q-14-2-27 1l-5 0q-9 2-16 7q-7 5-16 6l-2 0q-10 2-20 6l-5 2q-15 6-29 14l-39 24q-13 8-23 21l-12 16q-10 12-16 27l-10 23q-1 3-1 6q0 3 3 4l18 2q8 1 14 6l2 2q3 4 0 8q-3 4-8 3l-9 0q-3 0-4 4q0 3-2 6l-23 28q-6 7-9 17q-4 9-14 7l-3-1q-10-3-18 3q-8 5-14-2l-45-46q-11-12-24-21l-18-13q-13-10-27-16l-73-34l-44-14q-15-5-28-14l-62-43l-160-81q-14-7-27-16l-16-12q-13-10-24-21l-37-38q-11-12-11 4l1 1402zM1336 2800l-4-1l0-7q-1-8 4-13l0-1q6-5 14-3l57 18q9 3 1 8l-3 2q-6 3-10-2q-4-4-10-2l-9 5q-9 3-17 3l-4 0q-5 0-8 4l-1 1q-3 3-6 2q-3-1-3-5l2-8l-3-1z"/>
+    <path id="r1" pathLength="1" d="M3245 811l-40 54q-3 3-4 8q-1 4-5 7l-3 3q-6 6-9 14q-3 8-8 15l-18 25q-2 4-7 3q-4 0-8-2l-4-2q-9-5-15 2l-49 54q-2 3-6 5q-3 1-7 1l-24-1q-15 0-26 10l-30 29l-44 33q-3 3-6 1l-1 0q-3-1-3-4q0-4 3-5l1 0q3-2 0-5l-2-2q-4-3-1 1l1 1q2 3 5 3q3 1 7 0l0-1q4-2 2-5l-12-16q-4-6 1-11q5-5-1-9l-4-4q-10-8-16-19l-23-50q-1-3-4-6q-3-3-1 0l20 44q6 14 9 28l8 33l2 21q0 3-2 6q-2 3-5 4l-35 18l-34 12q-8 3-12 11q-4 8-9 15l-15 17q-3 4-4 8q-0 4-2 7l-8 13q-8 13-22 18l-13 5q-14 5-24 16l-28 27l-54 48q-3 2-3 6q1 4 3 7l3 6q6 8 14 14l13 10q3 2 3 5q1 4 4 2q3-1 6-4l0-1q3-3 7 0l20 16q4 3 8 0q4-2 8 0l21 13q3 2 8 2q4 1 5-3l8-19q2-4 5-7l1-1q2-2-1-4q-2-2-1 1q1 3 4 4l1 0q4 0 7 2l1 1q4 2 8 2l30 1q15 0 26 10l17 13q2 2 1 5q-1 3-3 5l-28 31l-20 32q-4 6-10 2l-1 0q-5-4-1-10l1-3q2-3 0-6q-1-4-1-7l0-9q-0-4-4-2q-3 2-7 2q-4 0-8 0l-13-3l-64-22q-11-3-20 4l-2 2q-7 6-11 14l-3 8l-9 30q-4 13-4 27l-1 10q0 3 3 5q2 2 5 2l36 0q15 0 29 5l25 10q3 1 7-1l3-2M2780 1492l39-58M2826 1447l3 5q2 2 6 2q3 0 5-2l15-23l19-35l34-79M2912 1320l40-40q4-5 2-12q-2-6 1-12l4-6q7-12 11-25l4-10q5-14 14-26l10-15q3-4 4-9q2-4 5-7l28-25q4-3 9-3l2 0q4 1 7-1q3-2 5-5l13-19q2-3 5-6q3-2 3-5l10-43q0-3-2-6q-2-2-4 0l-1 1q-4 3-8 4q-5 0-9-1l-10-4q-4-2-7-5q-3-3-1-6q3-3 3-7l0-6M3091 1004l13 7q3 2 6 5q3 3 7 3l1 0q4 0 8 3l32 19q3 2 7 2q4 1 6-2l2-2q3-2 3-6q-1-3-3-6l-7-9q-3-3-4-6q-1-3 2-6l3-3q7-6 0-10l-16-12q-8-5-3-12l2-4q3-4 3-9l1-4M3246 811l38-50q5-7 12-12l4-3q3-3 4-7l1 0q1-3-2-6q-3-2-5 1l-1 0q-3 3-4 7l-2 4q-3 8-8 15l-38 52"/>
+    <path id="r2" pathLength="1" d="M3256 819l-40 54q-2 4-4 8q-1 4-4 7l-3 4q-7 6-10 14q-2 9-7 16l-25 37l-29 39q-2 4-5 6q-4 2 0 4l7 4q11 6 20 14l10 9q7 6 13 0l3-3q3-3 0-7l-1-1q-2-2-5-3q-4-1-6 2l-2 1q-3 2-6 2q-4 1-7-1l-11-11l-8-6l-7-6l-9-6q-7-5-14-8q-8-4-14 3l-10 12q-10 12-21 21l-8 7q-3 3-2 7q2 5 5 8l13 17q2 2 5 2q3-1 5-3l8-8q2-3 6-3q4-0 3 3l0 9q-1 12-6 24l-8 18q-6 14-18 23l-43 33q-4 3-7 6q-3 4-4 8q-2 4-5 7l-13 14q-11 11-18 24l-15 27l-49 74l-72 118q-4 6-10 2q-7-3-2-9l12-14q10-11-1-21l-3-2q-11-10-26-13l-25-5q-2-1-5-3q-2-2-1-4l15-26q2-3-1-4q-3-1-6-1l-32 7q-8 1-15 6l-4 3q-3 2-7 1q-3-1-6-3l-13-9q-6-5-3-13l2-4q1-3-2-4q-3-1-6 1l0 1q-3 2-5-1l-19-14M2675 1314l-9-13q-2-2-1-6q0-3 3-4l22-16q12-9 22-20l23-24q6-6 15-10q8-3 15 2l19 12q2 2 5 2q3-0 5-3l0-1q2-4 3-8l0-4q2-7 6-14l4-4q1-2 0-4q-2-2 1-3l1-1q4-2 3-6l0-2q-1-6 1-12l9-18l5-8q5-8 11-14l4-4q10-10 22-16l70-36M2932 1084l6 7l2 4q3 3 4 8q2 4-1 7l-13 15q-2 2-5 1q-3-2-6-4l-7-9q-2-3-3-6q-1-4 1-7l4-5q5-6 13-3l5 2q2 1 4-1q2-2 0-5l-4-5M2944 1062l7-5q6-4 1-11l-9-11q-2-3-1-6q2-3 4-5l1-1q4-3 1-6l-10-10q-11-10-17-24l-24-52l-3 2l26 58q4 8 5 17q1 9 3 17l1 5q3 13 4 27l1 13M2937 1078l43-30q11-8 20 2q8 11 19 3l35-24M3256 820l38-51q5-7 12-13l4-3q3-3 4-6l0-1q1-3-1-5q-3-3-6 0q-3 3-4 7l-2 4q-3 9-8 16l-37 52"/>
+    <path id="r3" pathLength="1" d="M2989 1264l2-4q2-4 3-8q1-4 3-8l2-4q4-8 10-15l21-23q3-4 4-8q2-4 4-7l1 0q3-4 6-7l4-3l7-6l6-6l3-4q3-3 8-4q4-1 8-2q3-2 5-6l15-35q1-3 0-5q-1-3-2 0l-1 0q-1 3-2 7l-1 5l-2 4q-1 4-4 8l-11 14q-3 3-1 7q2 4 2 8l0 4l-16 79l-21 60q-3 8-8 16l-2 3q-3 4-2 8q0 5-1 9l-6 17q-4 13-6 26l-1 10q-0 4-2 1q-3-3-2 1l1 8q1 12 8 22l37 54q2 3 2 6q-0 4-2 7l-76 100q-9 12 3 22l20 16q3 2 5 5q1 3-1 6l-4 5q-5 6-1 13q4 6 6 14l8 32q1 4 1 8q-0 4 2 8q2 4 4 8l12 47l5 22q1 4 1 8q-1 5 1 8l1 0q2 4 3 8l14 69q0 5 5 4q4-1 7-4l3-3q7-7 12-14l22-32q9-12 5-26l-9-29l-6-45l-7-29q-4-14 0-29l4-17q1-3 1-6q-1-3-3-5l-51-41q-3-2-4-5q-1-3 1-6l4-4q6-7 13-12l45-30l7-4q7-3 13-9l5-5q7-6-1-2l-4 2q-4 2-7 1q-4-2-6-5l-3-4l-72-104l-7-16q-4-8-5-17q-2-9 1-18l10-34q2-9 3-17q1-9 4-18l20-60l9-44l10-43l1-5q1-4 3-8l6-12l9-25l1-3q1-3-2-1q-2 2-3 5l0 1q-1 5-2 9l-3 9q-1 4-4 7l-4 3l-6 7l-6 7l-6 6l-7 7l-7 6l-6 6l-3 4q-3 3-5 7l-2 4q-4 8-10 14l-13 14q-6 6-11 14l-2 4q-2 4-3 8q-1 4-3 8l-3 4l-5 7l-6 7l-11 15l-46 53q-2 3-6 5q-3 1-6-1l-2-1q-3-2-3-5q0-3 2-6l7-8q2-3 1-6q-1-3-3-6l-64-68q-6-6-13-1l-2 1q-5 4-9 10l-2 3q-2 3-3 6l0 1q-0 3 2 1q2-3 3 0l1 3q1 3-3 4q-3 2-6-1l-32-23q-11-8-19-18q-8-11-21-14l-23-5q-14-3-29-3l-4 0q-15 1-29-4l-31-13q-4-1-9-1q-4 0-8-1l-71-14q-14-3-28-9l-3-1q-14-6-20 8l-13 26q-6 13-8 28q-2 14-1 28l0 5q1 9-2 17q-2 9-7 17l-15 26q-8 13-20 21l-10 7q-7 5-16 8l-4 2q-4 2-8 1q-3-2-6-4l-19-18q-12-10-25-17l-21-11q-13-7-28-11l-73-17l-88-34q-12-4-16-18q-3-13 11-13l17 1q3-0 4-3q0-3-1-6l-1-1q-2-4-4-8l-7-7q-2-3-3-6q-0-4 2-7l23-41q2-3 2-6q0-3-3-4l-5-1q-9-3-17-7l-4-2q-11-7-21-17l-25-26q-3-3-4-7q-2-4-1-9l5-25q1-4 3-8q2-3-1-5l-38-24q-13-7-22-19l-3-5q-9-11-15-26l-4-13q-2-4-5-1l-1 1q-2 3-5 2q-4-1-7-2l-16-7q-13-7-26-15l-39-28q-2-2-5 0q-3 1-4 4l-19 36M2004 955l-4 3q-4 2-6 6q-1 4 2 7l18 17q3 2 7 4q3 1 6-2l5-3M2081 1029l4 3q4 3 6 7l11 19l14 17q3 3 7 6q4 2 8 3l28 6q14 2 28 2q14 0 26 6l4 2q8 4 17 5q9 1 17 4l38 12q14 4 29 6l80 6q13 2 26 7q12 4 23 12l43 31M2821 1294l80 54M2906 1339l-8 11q-3 3 1 6q3 2 7 1q3-2 5-5l13-18q2-2 3-6q1-3-2-6l-4-3M2923 1331l6 4q3 2 7 1q3-1 6-4l36-37q3-3 4-6q2-4-1-6l-3-4"/>
+    <path id="r4" pathLength="1" d="M3335 627l9 3q9 2 16 7l4 3q3 3 5 7q2 4 1 8q-1 5-3 9l-35 58q-5 8-11 14q-5 6-8 15q-3 8-7 16l-9 16l-53 74l-31 36q-3 3-8 4q-4 1-9 0q-5-1-9-3l-17-11q-13-8-27-13l-20-5q-3-1-6 1q-3 2-4 6l-3 10q-4 13-6 27l-2 18q-1 15 14 16l6 0q12 1 6 12q-6 11-14 21l-29 35q-3 3-7 4q-3 1-7 1l-24-1q-15 0-26 11l-22 21l-28 21l-19 12q-3 2-8 2q-4-1-2 3l8 11q2 3 4 7l0 1q1 4-1 7q-1 3-4 6l-7 8q-2 3-5 4q-3 2-6-1l-10-12q-5-6-1-13l3-4q2-3 5-5q3-1 6 1l0 1q4 3 8 1l1 0q3-1 6 2l2 3l2 3q3 4 4 8l2 4l11 36q4 15-9 22l-20 12q-13 8-24 18l-50 45q-6 6-13-1q-6-6-13 0l-18 16q-2 2-1 5q0 3 3 5l1 1q4 3 1 7l-19 33l-14 19q-2 2 0 5q2 2 2-1q-1-3-2 0q-2 3 1 4l9 3q12 4 24 3l28-2q5-0 9 1q4 1 7 4l23 16q3 2 5 5q2 2 0 5l-55 70M2847 1436l-8-3q-7-3-2-9l13-14q10-11-2-20l-3-3q-12-10-27-12l-26-4q-2-0-2-3q-1-2 0-5l11-21M2831 1286l19 13q3 2 6 2q4 1 6-2l65-69q9-9 19 0l7 6q3 2 5 2q3-1 5-4l126-175q5-7 13-11l5-2q3-1 2-4q-1-3-4-2l-6 2q-8 2-16-2l-5-2q-4-2-6-5q-2-3 0-5l0-1q3-3 3-7l1-5M3308 732l-136-34q-4-2-8-4q-4-2-2-7l6-15q4-8 13-7q9 1 18 0l14-1q4-0 7-2q3-2 3-5l0-6q1-9 9-12l20-5q15-5 16-20l3-43q-0-4 2-8q2-4 5-6q4-1 8-1l38 3q3 1 5 3q2 3 2 6l0 33q-0 9 2 18l2 8"/>
+    <path id="r5" pathLength="1" d="M4026 824l-1-3q-0-3-3-4l-19-6q-4-2-7-4q-3-3-7-2l-17 4q-14 3-26 13l-54 45q-10 9-23 14q-12 5-25 6l-121 15q-9 1-18 0l-4 0q-4-0-9 2q-4 2-8 2l-40 5q-9 1-18-1l-5-1q-4-1-8-1q-4 1-7 2l-5 2q-8 4-17 5l-54 7q-8 1-17-1l-5-1q-4-1-5-4q-2-4-6-3l-82 10q-3 0-5-2q-3-3-3-6l-4-35q-1-4-4-3q-4 0-4 4q1 4-2 8l-36 52q-2 3-5 6q-4 3-7 1l-24-15q-3-2-7-2q-3 0-5 3l-16 24q-1 3-5 2q-3-0-5-2l-41-31q-7-6-13-12l-3-4q-3-3-7-5q-3-1-6-5l-2-3q-5-7-13-9q-9-2-16-6l-10-5q-14-6-28-10l-7-1q-13-3-17 10q-4 13-5 26l-2 26q-0 14 13 14l10-1q4 0 8 2q4 1 1 4l-47 61l-6 6q-5 7-12 11l-5 3q-2 2-4 4q-1 3 1 5l15 15q6 7 12 0l3-4q2-4 7-5l1-1q3-1 4 2q2 3 2 6l-1 11q-1 14-5 27l-9 26q-4 14-15 24l-40 36q-6 7-10 15q-4 9-9 16l-11 16q-6 8-9 16l-2 5q-2 4-2 9q-1 5-3 9l-17 27l-28 34l-22 23q-3 2-6 4q-3 2-6-1l-2-2q-3-2-3-6q-1-3 1-6l7-10q2-3 2-7q0-3-2-6l-30-31l-33-30q-6-6-13 0q-7 5-12 13l-4 8q-2 3 0 1q2-2 4 1q2 4-2 5q-3 1-6-1l-57-46q-3-2-2-5q-0-4 2-5l1-1q4-3 8-4l13-5q8-4 16-9l5-2q3-3 7-2q4 1 2 5l-3 6q-2 3-4 0q-1-3 2-5l1-1q3-1 4-4q1-3 0-5l-1-1q-1-4 1-8l5-13l6-12q6-12 15-21l6-7q3-3 3-6q1-3-1-1l-20 24l-8 12q-2 3-5 0q-3-2-4-6l-12-21l-17-22l-97-102q-2-3-6-5l-3-3l-8-4l-7-5l-8-4l-8-4l-8-4l-8-5l-4-2q-4-2-7-5l-4-3l-6-6l-7-6l-36-26l-41-36l-7-5l-12-8q-11-8 1 0l15 11l7 6l13 12l21 17l14 11l22 16l7 5l7 6l3 3q3 4 7 6l4 2l8 5l8 4l8 4l7 5l8 4l7 5l5 3q3 1 5-2q2-3 5-5l22-18q3-3 6-6q2-4 3-7l1-4q2-8-1-14l-1-1q-4-8-10-15l-26-28q-4-5-2-11l2-3q1-3-2-1q-3 2-3 5q-1 4 1 6l16 18q6 7 10 15q4 8-3 14l-36 33q-4 3-6 7l-3 3l-19 31l-3 4q-2 3-4 7q-1 3 1 6l1 1q3 3 4 8l17 51q1 4 2 9q0 4-1 8l-3 9q-1 4-5 3q-4 0-8-2l-4-2q-9-3-17-4l-5-1q-4-0-9 0q-4 0-7 3l0 1q-3 3-7 2q-5 0-9-1l-71-30l-33-20q-13-7-28-11l-20-6q-8-2-10 6q-1 9-6 16l-11 15M2409 1095l0 9q1 9 5 18l2 4q1 4 2 8q0 4 4 5l4 1q8 2 15 6l42 22q7 4 8 12q1 8 8 11l4 1q4 2 6-2q3-4 7-2l1 1q3 1 5 0q3-0 5 0l83 17q4 1 7 4q3 3 2 7l-15 44q-2 4-2 8q-0 4 1 9l4 13q3 9 3 18q-0 9-4 17l-4 7M2596 1340l-29 39M2567 1379l-31 48M2536 1427l31-48M2567 1379l29-39M2603 1335l5-1q5-0 7-4q2-4 6-6l66-35q14-7 25-16l21-18q10-9 23-15l12-5M2838 1275l74 60M2919 1342l-8 10q-3 4 0 6l1 0q3 2 6 0q3-2 5-5l14-19q2-3 3-7q1-4-2-6l-4-4M2926 1342l5 3q4 2 9 1q4-2 7-5l41-43q3-3 5-7l0-1q2-4-1-7l-3-3"/>
+    <path id="r6" pathLength="1" d="M2857 1270l-1-5q-1-4-4-6l0-1q-3-2-7-1q-4 0-7 3l-8 5q-2 2-6 3q-3-0-6-2l-49-42q-3-3-7-4q-4-2-8-2l-28 1q-15 0-29 4l-8 2q-15 3-29 0l-25-5q-4-1-8-3q-4-2-8-3l-9 0q-13-2-26-5l-7-2q-15-4-28-10l-15-8q-13-5-23-15q-11-9-24-13l-56-21q-6-2-13-1q-7 2-14 2l-21 1l-67-2q-15-1-29-6l-75-29q-13-4-26-6q-13-2-25-7q-12-5-23-13l-6-5q-12-9-20-22l-7-13q-8-13-20-22l-34-24q-13-8-22-20l-4-5q-9-12-15-26l-5-14q-2-4-5-1l-1 1q-2 2-6 2q-4-0-7-1l-38-15l-43-24q-2-1-5 1q-2 2-4 4l-16 39M2014 960l-4 3q-4 2-6 6q-3 4 0 8l17 18q2 3 6 4q3 2 6-1l4-3"/>
+    <path id="r7" pathLength="1" d="M2940 1224l5-7q5-6-2-11l-4-2q-11-8-20-17l-45-46q-11-10 3-17l63-31q4-2 7 0q4 1 6 4l1 1q3 3 5 7q2 4 2 7q0 4-2 7l-6 7q-8 10-16-1l-6-7q-2-3-2-6q1-4 3-6l7-8q3-3 7 0q4 3 8 3l1 0q3 0 4-2q1-2 0-5l-1-1q-2-4-3-8l0-4l1-4q-0-3 3-6q3-3 1-6l-2-3q-3-3 0 0q3 3 6 3q3-1 6-3l1 0q4-3 2-7l-15-23q-2-4 1-7l1-1q2-3 3-6q1-3-2-6l-8-7q-11-10-18-22l-27-50q-2-3-5-5q-2-3-6-1l-1 0q-4 2-8 3q-4 2-8 0l-2 0q-3-1-5 0q-3 2-1 4l1 0q3 2 5 0q3-3 6-3l1 0q4 0 8-1l2 0q3-1 7 1q3 1 5 5l17 32q8 14 11 28l7 27q3 15 4 30l1 5q0 10-1 20l-1 6q-1 4 3 4q3 1 7-1l3-2l14-8l18-11q3-2 6-3q4-2 6 1l7 8q9 10 21 3l21-12q8-5 17-8q9-4 16-9l4-3q11-9 20-20l32-40M3088 1015l-3-3q-3-2-7-2l-18 3q-15 2-25 13l-30 33M2871 1140l-19 22q-10 11-16 25l-5 9q-6 14-21 17l-31 7q-2 0-3 2q-1 3 2 3l9 2q12 3 23 10l37 23"/>
+  </defs>
+</svg>
+
+<nav class="nav" id="nav" aria-label="Menú">
+  <div class="nav-id">
+    <a href="#top" class="brand"><img src="icono-96.webp" alt="" width="34" height="34">ZaidMove</a>
+    <a href="../index.html" class="por" aria-label="Una app de ZaidSmart: ir a su web"><img src="../assets/logo-96.png" alt="" width="22" height="22"><span>por ZaidSmart</span></a>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#lineas">Líneas</a></li>
+    <li><a href="#funciones">Qué hace</a></li>
+    <li><a href="#comparar">Comparar</a></li>
+    <li><a href="#noche">Día y noche</a></li>
+    <li><a href="#probar" class="nav-cta">Probarla</a></li>
+  </ul>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <p class="estado">App en desarrollo</p>
+      <h1>Tu bus de<br>El Puerto,<br>en directo.</h1>
+      <p class="intro">Mira cuándo pasa, sigue los que comparten otros pasajeros y avisa si hay un desvío.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#probar">Quiero probarla</a>
+        <a class="btn btn-ghost" href="#comparar">Compararla</a>
+      </div>
+    </div>
+    <div class="hero-esc">
+      <svg class="hmapa" viewBox="0 0 4772 3307" preserveAspectRatio="xMinYMin meet" role="img" aria-label="Plano real de la bahía de Cádiz con las siete líneas de bus de El Puerto de Santa María, cada una en su color">
+        <use href="#mar" class="mar"/>
+        <g class="k1" style="--i:0"><use href="#r1" class="rb"/><use href="#r1" class="rt"/></g>
+        <g class="k2" style="--i:1"><use href="#r2" class="rb"/><use href="#r2" class="rt"/></g>
+        <g class="k3" style="--i:2"><use href="#r3" class="rb"/><use href="#r3" class="rt"/></g>
+        <g class="k4" style="--i:3"><use href="#r4" class="rb"/><use href="#r4" class="rt"/></g>
+        <g class="k5" style="--i:4"><use href="#r5" class="rb"/><use href="#r5" class="rt"/></g>
+        <g class="k6" style="--i:5"><use href="#r6" class="rb"/><use href="#r6" class="rt"/></g>
+        <g class="k7" style="--i:6"><use href="#r7" class="rb"/><use href="#r7" class="rt"/></g>
+      </svg>
+      <div class="demo hero-demo" id="demo">
+        <div class="phone">
+          <div class="slide on" role="img" aria-label="Mapa de ZaidMove con un autobús de la línea L1 avanzando por la calle" data-dur="15800" data-nota="Grabación de la app. El bus es simulado.">
+            <video muted loop playsinline preload="none" poster="../capturas/zaidmove/bus-poster.webp" data-fin="15.3" data-src="../capturas/zaidmove/bus.mp4" style="background:url(../capturas/zaidmove/bus-poster.webp) 0 0/100% 100%"></video>
+          </div>
+          <div class="slide" aria-hidden="true" role="img" aria-label="Se escribe «paseo» en el buscador, se elige el Centro Comercial El Paseo y la app propone cuatro viajes con su línea, los minutos andando y dónde bajar" data-dur="14300" data-nota="Grabación de la app.">
+            <video muted loop playsinline preload="none" data-poster="../capturas/zaidmove/buscar-poster.webp" data-ini="0.3" data-fin="14.6" data-src="../capturas/zaidmove/buscar.mp4"></video>
+          </div>
+          <div class="slide" aria-hidden="true" role="img" aria-label="La lista de las siete líneas de El Puerto y la ficha de la línea L3 con su horario y sus paradas" data-dur="21000" data-nota="Grabación de la app.">
+            <video muted loop playsinline preload="none" data-poster="../capturas/zaidmove/lineas-poster.webp" data-ini="0.3" data-fin="21.2" data-src="../capturas/zaidmove/lineas.mp4"></video>
+          </div>
+        </div>
+        <div class="dnav" role="group" aria-label="Pantallas de la app">
+          <button type="button" aria-pressed="true">En el mapa</button>
+          <button type="button" aria-pressed="false">Cómo llegar</button>
+          <button type="button" aria-pressed="false">Horarios</button>
+        </div>
+        <p class="dnota" aria-live="polite"><span>Grabación de la app. El bus es simulado.</span></p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- LAS 7 LÍNEAS, EN VIVO: reloj de El Puerto, plano, próximas salidas y el día entero. Todo sale del horario oficial (D), nunca de un GPS -->
+  <section class="tinta" id="lineas">
+    <div class="banda-c"><div class="wrap"><div class="banda" id="banda" role="tablist" aria-label="Elige una línea"></div></div></div>
+    <div class="vivo-esc" id="vivo">
+      <div class="vmapa-c" id="vmapa-c">
+        <svg class="vmapa" id="vmapa" aria-hidden="true">
+          <use href="#mar" class="mar"/>
+          <text class="agua" x="2235" y="1800">Bahía de Cádiz</text>
+          <text class="agua rio" x="3610" y="1075">Río Guadalete</text>
+          <g class="k1"><use href="#r1" class="rb"/><use href="#r1" class="rt" data-l="0"/></g>
+          <g class="k2"><use href="#r2" class="rb"/><use href="#r2" class="rt" data-l="1"/></g>
+          <g class="k3"><use href="#r3" class="rb"/><use href="#r3" class="rt" data-l="2"/></g>
+          <g class="k4"><use href="#r4" class="rb"/><use href="#r4" class="rt" data-l="3"/></g>
+          <g class="k5"><use href="#r5" class="rb"/><use href="#r5" class="rt" data-l="4"/></g>
+          <g class="k6"><use href="#r6" class="rb"/><use href="#r6" class="rt" data-l="5"/></g>
+          <g class="k7"><use href="#r7" class="rb"/><use href="#r7" class="rt" data-l="6"/></g>
+          <use href="#r1" class="toque" data-l="0"/>
+          <use href="#r2" class="toque" data-l="1"/>
+          <use href="#r3" class="toque" data-l="2"/>
+          <use href="#r4" class="toque" data-l="3"/>
+          <use href="#r5" class="toque" data-l="4"/>
+          <use href="#r6" class="toque" data-l="5"/>
+          <use href="#r7" class="toque" data-l="6"/>
+          <g id="v-paradas"></g>
+          <g id="v-cabeceras"></g>
+          <g id="v-pulsos"></g>
+        </svg>
+        <div class="rotulos" id="rotulos" aria-hidden="true"></div>
+        <div class="chincheta" id="chincheta" hidden><div></div></div>
+      </div>
+      <div class="wrap vivo-in">
+        <div class="vivo-t">
+          <h2><span id="cual" class="nw">Las 7 líneas</span>, <span class="nw"><span id="cuando">ahora</span>.</span></h2>
+          <p class="lead" id="vivo-lead">Según el horario oficial. Toca una línea o arrastra la hora.</p>
+        </div>
+        <div class="tabl">
+          <div class="busca" role="search">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-lupa"/></svg>
+            <label class="sr-only" for="bp">Busca tu parada</label>
+            <input id="bp" type="search" placeholder="Busca tu parada" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+          </div>
+          <ul class="bp-res" id="bp-res" aria-live="polite"></ul>
+          <div id="lx-card" role="tabpanel" aria-label="Próximas salidas"></div>
+          <noscript><p class="lead">Activa JavaScript para ver las próximas salidas, o abre el <a href="https://bus.elpuertodesantamaria.es/pdf/2026/Horarios_Invierno_2026.pdf">horario oficial</a>.</p></noscript>
+        </div>
+      </div>
+    </div>
+    <div class="dock">
+      <div class="wrap dia-c">
+        <div class="seg" id="tipo-dia" role="group" aria-label="Tipo de día"></div>
+        <div class="der">
+          <button type="button" class="bot" id="b-play"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1.5v13l11-6.5z"/></svg><span>Ver el día entero</span></button>
+          <button type="button" class="bot vuelve" id="b-ahora" hidden>Volver a ahora</button>
+        </div>
+        <div class="tira" id="tira">
+          <div class="tira-l" id="tira-l" aria-hidden="true"></div>
+          <div class="tira-z" id="tira-z" role="slider" tabindex="0" aria-label="Hora del día" aria-valuemin="360" aria-valuemax="1380">
+            <svg id="tira-s" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="tira-pas" id="tira-pas"></div>
+            <div class="tira-p" id="tira-p"><b>0:00</b></div>
+          </div>
+          <div class="tira-h" id="tira-h" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap fuente-c"><p class="fuente" id="fuente"></p></div>
+  </section>
+
+  <!-- QUÉ HACE: seis paradas de un viaje, como el esquema de una línea -->
+  <section class="section" id="funciones">
+    <div class="wrap">
+      <h2>Tu viaje, parada a parada.</h2>
+      <ol class="ruta" id="ruta">
+        <li class="k1"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-map"/></svg></span><h3>Ábrela y mira</h3><p>No pide cuenta.</p></li>
+        <li class="k3"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-reloj"/></svg></span><h3>Mira cuándo sale</h3><p>El horario oficial de las 7 líneas.</p></li>
+        <li class="k7"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-andar"/></svg></span><h3>Elige destino</h3><p>Te propone el viaje: andar, bus y minutos.</p></li>
+        <li class="k5"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-bus"/></svg></span><h3>Síguelo en directo</h3><p>Quien va a bordo comparte dónde va.</p></li>
+        <li class="k2"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-campana"/></svg></span><h3>Baja a tiempo</h3><p>El móvil vibra antes de tu parada.</p></li>
+        <li class="k4"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-aviso"/></svg></span><h3>Avisa a los demás</h3><p>Un desvío, un «no ha parado»…</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- COMPARAR. Un interruptor elige con qué se compara (el horario en PDF o Rotabus) y los botones con icono, la situación.
+       Solo se dice lo que se ve en una captura. Lo que aún no existe se marca «En camino» (est-cam), nunca como hecho.
+       Las capturas de Rotabus son las que hicimos nosotros al probarla; nada de su ficha de la tienda. -->
+  <section class="section" id="comparar">
+    <div class="wrap">
+      <span id="rotabus" style="display:block;scroll-margin-top:68px"></span>
+      <div class="cmp-cab">
+        <h2>Compáralo.</h2>
+        <div class="seg cmp-sw" role="group" aria-label="Comparar con">
+          <button type="button" data-m="cmp-pdf" aria-pressed="true">El horario en PDF</button>
+          <button type="button" data-m="cmp-rb" aria-pressed="false">Rotabus</button>
+        </div>
+      </div>
+      <div class="cmp-modo" id="cmp-pdf">
+      <div class="cp" id="cp">
+        <div class="cp-tabs" role="tablist" aria-label="Situación"></div>
+        <h3 class="cp-sit">Cuándo sale</h3>
+        <article class="vs cp-item on" data-tab="Cuándo sale" data-ico="reloj">
+          <div class="vs-lado vs-a">
+            <p class="vs-quien">El PDF</p>
+            <div class="pdf-slot"><div class="pdf"><div class="pdf-bar"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-doc"/></svg><span class="pdf-nom">Horarios_Invierno_2026.pdf</span><span class="pdf-corto">Horario<span> oficial</span></span></div><div class="pdf-hojas" tabindex="0" role="region" aria-label="Horario oficial en PDF, 10 páginas. Desliza para verlas"><div class="hoja"><img src="../capturas/horario/p01.webp" alt="Página 1 del horario oficial: línea 1, Circular I. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p02.webp" alt="Página 2 del horario oficial: línea 2, Circular II. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p03.webp" alt="Página 3 del horario oficial: línea 3, de lunes a viernes. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p04.webp" alt="Página 4 del horario oficial: línea 3, sábados. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p05.webp" alt="Página 5 del horario oficial: línea 3, domingos y festivos. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p06.webp" alt="Página 6 del horario oficial: línea 4, de lunes a viernes. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p07.webp" alt="Página 7 del horario oficial: línea 4, sábados. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p08.webp" alt="Página 8 del horario oficial: línea 4, domingos y festivos. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p09.webp" alt="Página 9 del horario oficial: línea 5, laborables, sábados y domingos. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div><div class="hoja"><img src="../capturas/horario/p10.webp" alt="Página 10 del horario oficial: líneas 6 y 7. Una tabla de horas." width="800" height="1131" loading="lazy" decoding="async"></div></div><div class="pdf-mando"><button type="button" class="pdf-fl pdf-prev" aria-label="Página anterior"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button><span class="pdf-pag"><b>1</b> / 10</span><button type="button" class="pdf-fl pdf-next" aria-label="Página siguiente"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button></div></div></div>
+            <p class="cp-cap"><a class="cp-abrir" href="https://bus.elpuertodesantamaria.es/pdf/2026/Horarios_Invierno_2026.pdf" target="_blank" rel="noopener">Abrir el PDF oficial<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a></p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-man">Lo haces tú</span><p class="vs-txt">Buscas tu línea en la tabla.</p></div></div>
+          </div>
+          <span class="vs-vs" aria-hidden="true">VS</span>
+          <div class="vs-lado vs-b">
+            <p class="vs-quien">ZaidMove</p>
+            <div class="phone" role="img" aria-label="Ficha de la línea L3 de la app: sus próximas salidas, su horario de hoy y sus paradas"><img src="../capturas/zaidmove/lineas-poster.webp" alt="" width="540" height="1200" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../capturas/zaidmove/lineas.mp4" data-ini="0.3" data-fin="21.2" width="540" height="1200"></video></div>
+            <p class="cp-cap">Grabación de la app</p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Ves las próximas salidas.</p></div></div>
+          </div>
+        </article>
+        <h3 class="cp-sit">Mi parada</h3>
+        <article class="vs cp-item" data-tab="Mi parada" data-ico="pin">
+          <div class="vs-lado vs-a">
+            <p class="vs-quien">El PDF</p>
+            <div class="pdf-slot"></div>
+            <p class="cp-cap"><a class="cp-abrir" href="https://bus.elpuertodesantamaria.es/pdf/2026/Horarios_Invierno_2026.pdf" target="_blank" rel="noopener">Abrir el PDF oficial<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a></p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-no">No lo hace</span><p class="vs-txt">No sabe dónde estás.</p></div></div>
+          </div>
+          <span class="vs-vs" aria-hidden="true">VS</span>
+          <div class="vs-lado vs-b">
+            <p class="vs-quien">ZaidMove</p>
+            <div class="phone"><img src="../capturas/zaidmove/parada.webp" alt="Ficha de la parada Valdés - Hospital: a 2 metros, un minuto andando, con el botón «Cómo llegar a pie» y las líneas que pasan" width="540" height="1200" loading="lazy" decoding="async"></div>
+            <p class="cp-cap">Captura de la app</p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Te enseña las paradas cercanas.</p></div></div>
+          </div>
+        </article>
+        <h3 class="cp-sit">Llegar</h3>
+        <article class="vs cp-item" data-tab="Llegar" data-ico="andar">
+          <div class="vs-lado vs-a">
+            <p class="vs-quien">El PDF</p>
+            <div class="pdf-slot"></div>
+            <p class="cp-cap"><a class="cp-abrir" href="https://bus.elpuertodesantamaria.es/pdf/2026/Horarios_Invierno_2026.pdf" target="_blank" rel="noopener">Abrir el PDF oficial<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a></p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-man">Lo haces tú</span><p class="vs-txt">Tú eliges la línea y dónde bajar.</p></div></div>
+          </div>
+          <span class="vs-vs" aria-hidden="true">VS</span>
+          <div class="vs-lado vs-b">
+            <p class="vs-quien">ZaidMove</p>
+            <div class="phone" role="img" aria-label="Se escribe «paseo» en el buscador, se elige el Centro Comercial El Paseo y la app propone cuatro viajes, con su línea, los minutos andando y dónde bajar"><img src="../capturas/zaidmove/buscar-poster.webp" alt="" width="540" height="1200" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../capturas/zaidmove/buscar.mp4" data-ini="0.3" data-fin="14.6" width="540" height="1200"></video></div>
+            <p class="cp-cap">Grabación de la app</p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Te propone el viaje completo.</p></div></div>
+          </div>
+        </article>
+        <h3 class="cp-sit">Desvío</h3>
+        <article class="vs cp-item" data-tab="Desvío" data-ico="aviso">
+          <div class="vs-lado vs-a">
+            <p class="vs-quien">El PDF</p>
+            <div class="pdf-slot"></div>
+            <p class="cp-cap"><a class="cp-abrir" href="https://bus.elpuertodesantamaria.es/pdf/2026/Horarios_Invierno_2026.pdf" target="_blank" rel="noopener">Abrir el PDF oficial<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a></p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-no">No lo hace</span><p class="vs-txt">Es fijo: no se entera.</p></div></div>
+          </div>
+          <span class="vs-vs" aria-hidden="true">VS</span>
+          <div class="vs-lado vs-b">
+            <p class="vs-quien">ZaidMove</p>
+            <div class="phone"><img src="../capturas/zaidmove/oscuro.webp" alt="Ficha de la parada Valdés - Hospital en modo oscuro, con el botón «Avisar» abajo, junto a «Estoy esperando»" width="540" height="1200" loading="lazy" decoding="async"></div>
+            <p class="cp-cap"><span class="nw">Captura de la app,</span> <span class="nw">botón «Avisar»</span></p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Los pasajeros avisan y votan.</p></div></div>
+          </div>
+        </article>
+        <h3 class="cp-sit">Ver el bus</h3>
+        <article class="vs cp-item" data-tab="Ver el bus" data-ico="bus">
+          <div class="vs-lado vs-a">
+            <p class="vs-quien">El PDF</p>
+            <div class="pdf-slot"></div>
+            <p class="cp-cap"><a class="cp-abrir" href="https://bus.elpuertodesantamaria.es/pdf/2026/Horarios_Invierno_2026.pdf" target="_blank" rel="noopener">Abrir el PDF oficial<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg></a></p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-no">No lo hace</span><p class="vs-txt">Dice cuándo debería pasar.</p></div></div>
+          </div>
+          <span class="vs-vs" aria-hidden="true">VS</span>
+          <div class="vs-lado vs-b">
+            <p class="vs-quien">ZaidMove</p>
+            <div class="phone" role="img" aria-label="Mapa de ZaidMove con un autobús de la línea L1 avanzando por la calle y, debajo, «Cerca de ti» con los minutos que faltan"><img src="../capturas/zaidmove/bus-poster.webp" alt="" width="540" height="1200" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="../capturas/zaidmove/bus.mp4" data-fin="15.3" width="540" height="1200"></video></div>
+            <p class="cp-cap"><span class="nw">Grabación de la app</span> <span class="nw">(bus simulado)</span></p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Ves el bus de quien lo comparte.</p></div><div class="vs-fila"><span class="cp-est est-cam">En camino</span><p class="vs-txt">GPS de los conductores.</p></div></div>
+          </div>
+        </article>
+      </div>
+      <div class="cmp-pie"><p class="fuente">Las páginas son el <a href="https://bus.elpuertodesantamaria.es/pdf/2026/Horarios_Invierno_2026.pdf" target="_blank" rel="noopener">horario oficial</a> de Puerto Bus, sin tocar nada; ZaidMove usa sus datos. «En camino» quiere decir que todavía no existe.</p></div>
+      </div>
+
+      <div class="cmp-modo" id="cmp-rb">
+      <p class="cmp-intro">Rotabus es la app del bus de Rota y ya se puede descargar, también en iPhone. ZaidMove sigue en desarrollo.</p>
+      <div class="cp" id="cr">
+        <div class="cp-tabs" role="tablist" aria-label="Situación"></div>
+        <h3 class="cp-sit">Ver el bus</h3>
+        <article class="vs cr-item on" data-tab="Ver el bus" data-ico="bus">
+          <div class="vs-lado vs-a">
+            <p class="vs-quien">Rotabus</p>
+            <div class="phone"><img src="../capturas/rotabus/mapa.webp" alt="Mapa de Rotabus en Rota con las líneas dibujadas y la etiqueta «Buses en tiempo real»" width="420" height="933" loading="lazy" decoding="async"></div>
+            <p class="cp-cap"><span class="nw">Rotabus 1.5.3,</span> <span class="nw">23-12-2026</span></p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">«Buses en tiempo real» y un bus en el mapa.</p></div></div>
+          </div>
+          <span class="vs-vs" aria-hidden="true">VS</span>
+          <div class="vs-lado vs-b">
+            <p class="vs-quien">ZaidMove</p>
+            <div class="phone"><img src="../capturas/zaidmove/bus-poster.webp" alt="Mapa de ZaidMove con un autobús de la línea L1 en la calle y, debajo, «Cerca de ti» con los minutos que faltan" width="540" height="1200" loading="lazy" decoding="async"></div>
+            <p class="cp-cap"><span class="nw">Captura de la app</span> <span class="nw">(bus simulado)</span></p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-man">Solo con pasajeros</span><p class="vs-txt">Ves el bus de quien lo comparte.</p></div><div class="vs-fila"><span class="cp-est est-cam">En camino</span><p class="vs-txt">GPS de los conductores.</p></div></div>
+          </div>
+        </article>
+        <h3 class="cp-sit">Una parada</h3>
+        <article class="vs cr-item" data-tab="Una parada" data-ico="reloj">
+          <div class="vs-lado vs-a">
+            <p class="vs-quien">Rotabus</p>
+            <div class="phone"><img src="../capturas/rotabus/parada.webp" alt="Ficha de la parada 7 de Rotabus: la línea L1 en 17 minutos y la L3 en 74 minutos, con el aviso «Los tiempos de llegada son aproximados»" width="420" height="933" loading="lazy" decoding="async"></div>
+            <p class="cp-cap"><span class="nw">Rotabus 1.5.3,</span> <span class="nw">23-12-2026</span></p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">L1 en 17 min y L3 en 74 min.</p></div></div>
+          </div>
+          <span class="vs-vs" aria-hidden="true">VS</span>
+          <div class="vs-lado vs-b">
+            <p class="vs-quien">ZaidMove</p>
+            <div class="phone"><img src="../capturas/zaidmove/parada.webp" alt="Ficha de la parada Valdés - Hospital de ZaidMove: a 2 metros, un minuto andando, con «Cómo llegar a pie» y las líneas que pasan" width="540" height="1200" loading="lazy" decoding="async"></div>
+            <p class="cp-cap">Captura de la app</p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-man">Parcial</span><p class="vs-txt">Cada cuánto pasa; minutos solo en directo.</p></div><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Minutos andando hasta la parada.</p></div></div>
+          </div>
+        </article>
+        <h3 class="cp-sit">Buscar</h3>
+        <article class="vs cr-item" data-tab="Buscar" data-ico="lupa">
+          <div class="vs-lado vs-a">
+            <p class="vs-quien">Rotabus</p>
+            <div class="phone"><img src="../capturas/rotabus/buscar.webp" alt="Rotabus tras buscar «Reyes Catolicos»: un aviso rojo dice «No se pudo encontrar resultados»" width="420" height="933" loading="lazy" decoding="async"></div>
+            <p class="cp-cap"><span class="nw">Rotabus 1.5.3,</span> <span class="nw">23-12-2026</span></p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-no">En la prueba, no</span><p class="vs-txt">«Reyes Catolicos», el nombre de su parada 7: sin resultados.</p></div></div>
+          </div>
+          <span class="vs-vs" aria-hidden="true">VS</span>
+          <div class="vs-lado vs-b">
+            <p class="vs-quien">ZaidMove</p>
+            <div class="phone"><img src="../capturas/zaidmove/buscar-poster.webp" alt="Se ha buscado el Centro Comercial El Paseo y la app propone cuatro viajes, con su línea, los minutos andando y dónde bajar" width="540" height="1200" loading="lazy" decoding="async"></div>
+            <p class="cp-cap">Captura de la app</p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo hace</span><p class="vs-txt">Escribes un destino y te propone el viaje.</p></div></div>
+          </div>
+        </article>
+        <h3 class="cp-sit">Ubicación</h3>
+        <article class="vs cr-item" data-tab="Ubicación" data-ico="pin-off">
+          <div class="vs-lado vs-a">
+            <p class="vs-quien">Rotabus</p>
+            <div class="phone"><img src="../capturas/rotabus/sin-permiso.webp" alt="Rotabus sin permiso de ubicación: el mapa enseña el mundo entero y ningún mensaje" width="420" height="933" loading="lazy" decoding="async"></div>
+            <p class="cp-cap"><span class="nw">Rotabus 1.5.3,</span> <span class="nw">23-12-2026</span></p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-no">No lo explica</span><p class="vs-txt">Mapa del mundo y ningún aviso.</p></div></div>
+          </div>
+          <span class="vs-vs" aria-hidden="true">VS</span>
+          <div class="vs-lado vs-b">
+            <p class="vs-quien">ZaidMove</p>
+            <div class="phone"><img src="../capturas/zaidmove/permiso.webp" alt="ZaidMove sin permiso de ubicación: una tarjeta dice «Activa la ubicación. Verás los buses cerca de ti» y tiene un botón para activarla" width="420" height="933" loading="lazy" decoding="async"></div>
+            <p class="cp-cap">Captura de la app</p>
+            <div class="vs-filas"><div class="vs-fila"><span class="cp-est est-si">Lo explica</span><p class="vs-txt">«Activa la ubicación» y un botón.</p></div></div>
+          </div>
+        </article>
+      </div>
+      <div class="cmp-pie"><p class="fuente">Las capturas de Rotabus las hicimos nosotros. No tenemos relación con Rotabus ni con su empresa, Ingenia Sistemas Avanzados. ¿Algo no es correcto? <a href="../index.html#contacto">Escríbenos</a> y lo corregimos.</p>
+      <details class="hc cr-como">
+        <summary><span class="t-abrir">Cómo lo probamos</span><span class="t-cerrar">Ocultar cómo lo probamos</span></summary>
+        <p class="cr-lista">El 23 de diciembre de 2026, con Rotabus 1.5.3 (Google Play) y la versión de desarrollo de ZaidMove, en un emulador de Android con la ubicación simulada, cada app en su ciudad. Es una sola prueba, de un solo día: a ti te puede salir otra cosa. No probamos los avisos ni los favoritos.</p>
+      </details></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DE DÍA Y DE NOCHE: la misma captura en claro y en oscuro, y la foto del widget en los dos modos. La capa de noche es una copia (la hace el JS) -->
+  <section class="dn" id="noche">
+    <span id="widget" style="position:absolute;top:0"></span><span id="estilo" style="position:absolute;top:0"></span>
+    <div class="dn-capa" id="dn-dia">
+      <div class="wrap dn-in">
+        <div class="dn-iz">
+          <h2>De día<br>y de noche.</h2>
+          <p>Claro, oscuro o como tu móvil.</p>
+        </div>
+        <div class="phone"><img src="../capturas/zaidmove/parada.webp" data-noche="../capturas/zaidmove/oscuro.webp" alt="La misma parada en la app, en modo claro y en modo oscuro" width="540" height="1200" loading="lazy" decoding="async"></div>
+        <div class="dn-de">
+          <h3>Y un widget con el próximo bus, sin abrir la app.</h3>
+          <div class="wid"><img src="../capturas/zaidmove/widget-claro.webp" data-noche="../capturas/zaidmove/widget-oscuro.webp" alt="Widget de ZaidMove en la pantalla de inicio: las próximas salidas de Centro Comercial El Paseo con su línea, su hora y los minutos que faltan" width="1080" height="700" loading="lazy" decoding="async"></div>
+          <small>Capturas reales. El widget usa el horario oficial, no los buses en directo.</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="probar">
+    <div class="wrap pr-in">
+      <h2>¿Quieres<br>probarla?</h2>
+      <div>
+        <p>Aún no se puede descargar. Escríbenos y te avisamos.</p>
+        <span class="correo" id="correo-txt">zaidsmart.dev@gmail.com</span>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="copiar" aria-live="polite">Copiar correo</button>
+          <a class="btn btn-ghost" id="probar-2" href="mailto:zaidsmart.dev@gmail.com">Abrir mi correo</a>
+        </div>
+        <p class="gm">¿Usas Gmail? <a id="probar-3" href="https://mail.google.com/mail/?view=cm&amp;to=zaidsmart.dev@gmail.com" target="_blank" rel="noopener">Escribir desde Gmail</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="tinta">
+  <div class="wrap foot">
+    <a href="../index.html" class="brand"><img src="../assets/logo-96.png" alt="" width="28" height="28">ZaidSmart</a>
+    <a href="../index.html">Volver a ZaidSmart</a>
+    <a href="panel/index.html" rel="nofollow">Panel privado</a>
+    <span>© <span id="year">2026</span> ZaidSmart. Todos los derechos reservados.</span>
+    <p class="foot-2">Los vídeos son grabaciones de la app en un emulador de Android; en el del mapa, el bus es simulado. Mapas © OpenStreetMap contributors, © OpenMapTiles. Horarios: Puerto Bus.</p>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+<script>
+/* ---------- datos ----------
+   D   = horario de invierno 2026/27 de Puerto Bus (el mismo que usa la app). Por línea y tipo de día (l = laborables, s = sábados, f = domingos y festivos): p primera, u última, e cada cuánto, s salidas de cada cabecera.
+   P   = las paradas de la app: [nombre, líneas, x, y, sitio exacto sobre el trazado de cada una de sus líneas] en unidades del plano.   CAB = dónde está cada cabecera.   B = la caja de cada línea en el plano. */
+const D = {"fuente":{"nombre":"Horarios Temporada de Invierno 2026/2027","operador":"Puerto Bus (U.T.E. Transporte Urbano El Puerto de Santa María)","url":"https://bus.elpuertodesantamaria.es/pdf/2026/Horarios_Invierno_2026.pdf","desde":"2026-08-31","cambia":"2027-06-15","consultado":"2026-11-28"},"festivos":["2026-01-01","2026-01-06","2026-02-28","2026-04-02","2026-04-03","2026-05-01","2026-05-04","2026-08-15","2026-09-08","2026-10-12","2026-11-02","2026-12-07","2026-12-08","2026-12-25","2027-01-01","2027-01-06","2027-03-01","2027-03-25","2027-03-26","2027-05-01","2027-06-07","2027-08-16","2027-09-08","2027-10-12","2027-11-01","2027-12-06","2027-12-08","2027-12-25"],"paradas":262,"lineas":[{"c":"L1","n":"Circular I","t":"C.C. El Paseo – Esc. Acuña","k":"#1E844F","p":37,"d":{"l":{"p":"07:30","u":"22:30","e":"20–30 min","s":[["C.C. El Paseo",["07:40","08:00","08:20","08:40","09:00","09:20","09:40","10:00","10:20","10:40","11:00","11:20","11:40","12:00","12:20","12:40","13:00","13:20","13:40","14:00","14:20","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00"]],["Esc. Acuña",["07:30","08:10","08:30","08:50","09:10","09:30","09:50","10:10","10:30","10:50","11:10","11:30","11:50","12:10","12:30","12:50","13:10","13:30","13:50","14:10","14:30","15:01","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00"]]]},"s":{"p":"08:00","u":"22:30","e":"30 min","s":[["C.C. El Paseo",["08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00"]],["Esc. Acuña",["08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00"]]]},"f":{"p":"09:00","u":"22:00","e":"60 min","s":[["C.C. El Paseo",["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00"]],["Esc. Acuña",["09:30","10:30","11:30","12:30","13:30","14:30","15:30","16:30","17:30","18:30","19:30","20:30","21:30"]]]}}},{"c":"L2","n":"Circular II","t":"Esc. Acuña – C.C. El Paseo","k":"#98026D","p":34,"d":{"l":{"p":"07:30","u":"22:15","e":"20–30 min","s":[["C.C. El Paseo",["07:30","08:10","08:30","08:50","09:10","09:30","09:50","10:10","10:30","10:50","11:10","11:30","11:50","12:10","12:30","12:50","13:10","13:30","13:50","14:10","14:50","15:15","15:45","16:15","16:45","17:15","17:45","18:15","18:45","19:15","19:45","20:15","20:45","21:15","21:45"]],["Esc. Acuña",["07:40","08:00","08:20","08:40","09:00","09:20","09:40","10:00","10:20","10:40","11:00","11:20","11:40","12:00","12:20","12:40","13:00","13:20","13:40","14:00","14:20","14:40","15:20","15:45","16:15","16:45","17:15","17:45","18:15","18:45","19:15","19:45","20:15","20:45","21:15","21:45"]]]},"s":{"p":"08:15","u":"22:15","e":"30 min","s":[["C.C. El Paseo",["08:15","08:45","09:15","09:45","10:15","10:45","11:15","11:45","12:15","12:45","13:15","13:45","14:15","14:45","15:15","15:45","16:15","16:45","17:15","17:45","18:15","18:45","19:15","19:45","20:15","20:45","21:15","21:45"]],["Esc. Acuña",["08:15","08:45","09:15","09:45","10:15","10:45","11:15","11:45","12:15","12:45","13:15","13:45","14:15","14:45","15:15","15:45","16:15","16:45","17:15","17:45","18:15","18:45","19:15","19:45","20:15","20:45","21:15","21:45"]]]},"f":{"p":"09:00","u":"22:00","e":"60 min","s":[["C.C. El Paseo",["09:30","10:30","11:30","12:30","13:30","14:30","15:30","16:30","17:30","18:30","19:30","20:30","21:30"]],["Esc. Acuña",["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00"]]]}}},{"c":"L3","n":"Valdelagrana – Costa Oeste","t":"Valdelagrana – Centro – Costa Oeste","k":"#F29E03","p":53,"d":{"l":{"p":"07:13","u":"22:15","e":"20–30 min","s":[["T. Marítima",["07:20","07:40","08:00","08:20","08:40","09:00","09:20","09:40","10:00","10:20","10:40","11:00","11:20","11:40","12:00","12:20","12:40","13:00","13:20","13:40","14:00","14:20","14:40","15:00","15:30","16:00","16:25","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00"]],["Pza. Polvorista",["07:15","07:35","07:55","08:15","08:35","08:55","09:15","09:35","09:55","10:15","10:35","10:55","11:15","11:35","11:55","12:15","12:35","12:55","13:15","13:35","13:55","14:15","14:35","14:55","15:15","15:35","16:05","16:35","17:00","17:35","18:05","18:35","19:05","19:35","20:05","20:35","21:05","21:35"]]]},"s":{"p":"07:55","u":"22:45","e":"30 min","s":[["T. Marítima",["07:55","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00","22:30"]],["Pza. Polvorista",["08:10","08:40","09:05","09:35","10:05","10:35","11:05","11:35","12:05","12:35","13:05","13:35","14:05","14:35","15:05","15:35","16:05","16:35","17:05","17:35","18:05","18:35","19:05","19:35","20:05","20:35","21:05","21:35"]]]},"f":{"p":"08:30","u":"22:15","e":"30 min","s":[["T. Marítima",["08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30","22:00"]],["Pza. Polvorista",["08:40","09:05","09:35","10:05","10:35","11:05","11:35","12:05","12:35","13:05","13:35","14:05","14:35","15:05","15:35","16:05","16:35","17:05","17:35","18:05","18:35","19:05","19:35","20:05","20:35","21:05","21:35"]]]}}},{"c":"L4","n":"Urbaluz – Crevillet","t":"Urbaluz – Centro – Crevillet","k":"#E2032D","p":37,"d":{"l":{"p":"07:25","u":"21:40","e":"20–30 min","s":[["San Bartolomé",["07:40","08:00","08:15","08:35","08:55","09:15","09:35","09:55","10:15","10:35","10:55","11:15","11:35","11:55","12:15","12:35","12:55","13:15","13:35","13:55","14:15","14:35","14:55","15:15","15:40","16:10","16:40","17:10","17:40","18:10","18:40","19:10","19:40","20:10","20:40","21:10","21:40"]],["Urbaluz",["07:30","08:00","08:20","08:40","09:00","09:20","09:40","10:00","10:20","10:40","11:00","11:20","11:40","12:00","12:20","12:40","13:00","13:20","13:40","14:00","14:20","14:40","15:00","15:35","16:05","16:35","17:05","17:35","18:05","18:35","19:05","19:35","20:05","20:35","21:05"]]]},"s":{"p":"07:58","u":"22:05","e":"30 min","s":[["San Bartolomé",["08:10","08:35","09:05","09:35","10:05","10:35","11:05","11:35","12:05","12:35","13:05","13:35","14:05","14:35","15:05","15:35","16:05","16:35","17:05","17:35","18:05","18:35","19:05","19:35","20:05","20:35","21:05","21:35","22:05"]],["Urbaluz",["08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00","21:30"]]]},"f":{"p":"08:58","u":"21:35","e":"30 min","s":[["San Bartolomé",["09:10","09:35","10:05","10:35","11:05","11:35","12:05","12:35","13:05","13:35","14:05","14:35","15:05","15:35","16:05","16:35","17:05","17:35","18:05","18:35","19:05","19:35","20:05","20:35","21:05","21:35"]],["Urbaluz",["09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30","21:00"]]]}}},{"c":"L5","n":"Doña Blanca – Pago La Alhaja","t":"Doña Blanca – Centro – Hijuelas – Pago La Alhaja","k":"#3497E3","p":59,"d":{"l":{"p":"07:40","u":"21:20","e":"90–110 min","s":[["Poblado Dª Blanca",["07:40","09:10","11:00","12:30","14:00","15:30","17:20","18:50","20:20"]],["Pza. Polvorista",["08:00","09:30","11:20","12:50","14:20","15:50","17:40","19:10","20:40"]]]},"s":{"p":"07:57","u":"21:20","e":"90–110 min","s":[["Poblado Dª Blanca",["09:10","11:00","12:30","14:00","15:30","17:20","18:50","20:20"]],["Pza. Polvorista",["08:00","09:30","11:20","12:50","14:20","15:50","17:40","19:10","20:40"]]]},"f":{"p":"09:10","u":"21:20","e":"90–110 min","s":[["Poblado Dª Blanca",["09:10","11:00","12:30","14:00","15:30","17:20","18:50","20:20"]],["Pza. Polvorista",["09:30","11:20","12:50","14:20","15:50","17:40","19:10","20:40"]]]}}},{"c":"L6","n":"Plaza de Toros – Fuentebravía","t":"Plaza de Toros – Fuentebravía","k":"#83B915","p":20,"d":{"l":{"p":"07:30","u":"14:48","e":"40–60 min","s":[["Pza. Toros",["07:50","08:25","09:05","09:45","10:45","11:25","12:05","12:45","13:25","14:05"]],["Fuentebravía",["07:35","08:05","08:45","09:25","10:05","11:05","11:45","12:25","13:05","13:45","14:25"]]]},"s":null,"f":null}},{"c":"L7","n":"San Bartolomé – Las Nieves","t":"San Bartolomé – Las Nieves – Los Milagros – Pinillo Chico","k":"#6255A5","p":22,"d":{"l":{"p":"08:20","u":"14:20","e":"35 min","s":[["San Bartolomé",["08:45","09:20","09:55","10:30","11:05","11:40","12:15","12:50","13:25","14:00"]]]},"s":{"p":"08:20","u":"14:20","e":"35 min","s":[["San Bartolomé",["08:45","09:20","09:55","10:30","11:05","11:40","12:15","12:50","13:25","14:00"]]]},"f":null}}]};
+const P = [["Afana",[5],2433,1058],["Antigua Nacional IV",[1,2,4],3295,761,[3289,755,3297,762,3306,767]],["Antigua Nacional IV - Polígono El Palmar",[1,2,4],3289,779,[3277,770,3287,778,3296,784]],["Antigua Nacional IV - Valle Alto",[4],3353,688],["Atalaya",[5],2509,877],["Aurora - Av. Constitución",[2],2885,1362],["Aurora - Gta. La Puntilla",[1,2,4],2842,1447,[2843,1448,2837,1441,2845,1448]],["Av. Constitución",[1,4],2884,1364,[2882,1365,2886,1362]],["Av. Cádiz - Av. de la Paz",[3],3041,1612],["Av. Cádiz - Parque de La Paz",[3],3099,1661],["Av. Eduardo y Felipe Osborne - Goya",[3],2450,1313],["Av. Europa (Valdelagrana)",[3],3044,1460],["Av. Europa - Muelle Comercial",[3],3036,1317],["Av. Libertad",[1,2,5],2671,1289,[2664,1282,2671,1289,2675,1296]],["Av. Libertad - Hospital",[1,2,5],2731,1244,[2719,1232,2727,1240,2737,1252]],["Av. Rafael Alberti",[2],2712,1347],["Av. Sanlúcar - Ermita de Santa Clara",[4],2944,1097],["Av. Sanlúcar - Sudamérica",[1,2,7],2925,1087,[2918,1073,2924,1084,2930,1098]],["Av. Santa María del Mar",[3],3005,1661],["Av. Santa María del Mar - Las Olas",[3],3023,1726],["Av. Santa María del Mar - Urb. Colomina",[3],3062,1891],["Av. Santa María del Mar - Vigalpe",[3],3043,1804],["Av. Tejar",[1],3166,993],["Av. de la Paz",[3],3010,1639],["Av. de la Paz - Hotel Caballo Blanco",[3],3104,1559],["Av. del Parador",[3,6],1889,903,[1884,901,1892,904]],["Ayuntamiento Nuevo",[4],2969,1149],["C. L. Económico",[5],3294,959],["Caballo Blanco - Valdelagrana Cercanías",[3],3110,1536],["Camino Viejo de Rota - Durango",[5],2688,1006],["Camino de Arenillas",[3],2256,1295],["Camino de Arenillas - Océano Índico",[3],2185,1274],["Cante de los Puertos",[1,4,7],3062,1014,[3050,1021,3062,1016,3062,1013]],["Cañada del Verdugo",[4],3238,714],["Cementerio",[1,2,7],2938,1070,[2938,1069,2934,1070,2947,1071]],["Centro Comercial El Paseo",[1,2,4],3255,819,[3246,811,3256,819,3266,827]],["Centro de Salud Pinillo Chico",[1,4,5,7],3121,967,[3108,955,3121,967,3128,972,3140,983]],["Club Náutico",[1],2864,1412],["Colegio El Juncal",[4,5],3110,891,[3108,890,3117,892]],["Colegio Público de Valdelagrana",[3],3004,1565],["Crucero Baleares",[2,4],2830,1385,[2827,1390,2833,1379]],["Ctra. Rota - Burger King/El Ancla",[3,6],2247,1115,[2249,1108,2246,1118]],["Ctra. Rota - CC. Vistahermosa",[3,5,6],2514,1183,[2518,1172,2513,1187,2517,1179]],["Ctra. Rota - Centro Inglés",[3,5,6],2592,1204,[2595,1190,2592,1202,2591,1210]],["Ctra. Rota - La Rufana",[3,5,6],2432,1142,[2432,1143,2432,1142,2433,1141]],["Ctra. Rota - Mochuelo",[3,6],2365,1139,[2366,1131,2365,1141]],["Cuatro Pinos",[5],2409,1095],["Cárdenas",[5],2616,961],["Dalía",[4],3270,587],["El Molino",[2,5],3057,1034,[3054,1030,3071,1036]],["El Pilar",[1,7],2821,1169,[2806,1161,2840,1179]],["Escultor Antonio Acuña",[1,2],2672,1316,[2669,1319,2675,1314]],["Estación de Ferrocarril - Monasterio",[1,2,5],3098,1091,[3081,1087,3090,1087,3109,1095]],["Estación de Ferrocarril - Plaza Estación",[3],3095,1117],["Federico Chueca",[1],2754,1357],["Fuentebermeja - Fuenterrabía",[3,6],2031,990,[2030,988,2036,996]],["Fuentebravía",[3,6],1997,934,[1996,936,1996,930]],["Glorieta Descubridores",[5],2606,1326],["Glorieta de Fuentebravía",[3,6],1872,932,[1870,928,1880,934]],["Griega",[5],2519,1096],["Hijuela del Tío Prieto",[5],2575,1120],["Hotel Campomar",[3],3049,1504],["Iglesia La Merced",[3],2978,1604],["Instituto José Luis Tejada",[1,2,4,5,7],3097,1000,[3094,1006,3090,994,3095,999,3103,1005,3085,1012]],["Instituto Pintor Juan Lara",[5],2602,1273],["Larga",[4],2989,1198],["Las Nieves",[7],2871,933],["Los Frailes",[1,2,7],2935,1051,[2931,1055,2932,1051,2946,1050]],["Madrileños",[1,2,4,5],3210,891,[3198,879,3207,889,3212,894,3207,895]],["Manantial - Calabaza",[3,6],1989,939,[1989,940,1990,930]],["Mar Adriático (Las Redes)",[3],2112,1222],["Micaela Aramburu - Las Galeras",[1,2,3,5],2986,1267,[2954,1270,2958,1248,2986,1267,2994,1272]],["Nuevos Juzgados",[5],3374,919],["Pago La Alhaja",[5],2536,1427],["Pajar",[4],3283,556],["Parque Vino Fino",[1,4,5],3078,1038,[3083,1045,3078,1038,3074,1042]],["Piano",[4,5],3158,879,[3159,877,3159,875]],["Pintor Manolo Prieto",[1],2729,1351],["Playa La Puntilla",[1],2782,1494],["Plaza Claveles",[1,2],3175,1041,[3173,1039,3174,1038]],["Plaza de Abastos",[4],2947,1183],["Plaza de España - Santa Lucía",[4],2920,1202],["Plaza de San Juan",[7],2869,1133],["Plaza de Toros - Anillo Central",[6],2857,1270],["Plaza de los Jazmines",[4],3065,1093],["Plaza del Polvorista",[2,3,5],2946,1314,[2924,1300,2947,1315,2939,1322]],["Poblado Naval",[3,6],1938,913,[1936,915,1940,910]],["Poblado de Doña Blanca",[5],4026,824],["Polígono Guadalete - Bahía Mar",[3],3035,1342],["Polígono Levante",[5],3457,920],["Polígono Poniente",[5],3407,917],["Pza. Noria",[4],2793,1336],["Pza. Noria - Golondrina",[1,2,4],2796,1340,[2797,1337,2793,1342,2796,1340]],["Recinto Ferial Las Banderas",[5],2690,891],["Ribera del Río",[1,2,3,5],3053,1170,[3027,1140,3037,1149,3055,1172,3053,1170]],["Rompeserones",[4],3161,691],["Ronda Ferrocarril - Los Milagros",[1,2,4,7],2992,1048,[2982,1036,2993,1045,2994,1051,2997,1062]],["Ronda de Valencia",[2,7],2901,949,[2901,949,2911,944]],["Rábida",[4],3223,654],["San Bartolomé",[4,7],2936,1224,[2936,1226,2940,1224]],["San Isidoro",[1,2,5,7],2844,1136,[2829,1126,2840,1132,2847,1139,2861,1151]],["San Luis Gonzaga",[2,5],2808,1204,[2807,1203,2808,1204]],["Santa María de la Cabeza",[5],2817,1152],["Sudamérica",[1,2,7],2924,993,[2915,999,2926,992,2933,990]],["Tanatorio",[5],3322,936],["Terminal Marítima",[1,3,5],2948,1336,[2922,1310,2943,1331,2950,1338]],["Tórtola",[1,2,4],2782,1365,[2776,1363,2780,1364,2790,1365]],["Ubrique - Playa",[3],3103,1756],["Ubrique - Toruños",[3],3116,1819],["Urbaluz",[4],3335,627],["Valdés - Hospital",[3,5,6,7],2772,1235,[2769,1238,2773,1234,2776,1230,2776,1225]],["Valdés - Piscina Municipal",[3,5],2911,1344,[2909,1348,2915,1347]],["Valdés - Plaza de Toros",[3,4,5,7],2827,1279,[2824,1275,2828,1279,2827,1279,2841,1256]],["Viñador (Las Viñas)",[3],3036,1429],["Z. Berbén",[5],2563,921],["Áncora - El Ancla",[3],2106,1109]];
+const CAB = {"L1":{"C.C. El Paseo":[3246,811],"Esc. Acuña":[2669,1319]},"L2":{"C.C. El Paseo":[3256,819],"Esc. Acuña":[2674,1313]},"L3":{"T. Marítima":[2943,1331],"Pza. Polvorista":[2947,1315]},"L4":{"San Bartolomé":[2936,1226],"Urbaluz":[3335,627]},"L5":{"Poblado Dª Blanca":[4026,824],"Pza. Polvorista":[2939,1322]},"L6":{"Pza. Toros":[2857,1270],"Fuentebravía":[1996,930]},"L7":{"San Bartolomé":[2940,1224]}};
+const B = [[2653,733,3305,1497],[2665,741,3314,1441],[1870,888,3129,1896],[2790,556,3370,1448],[2409,805,4026,1427],[1880,890,2857,1270],[2776,927,3140,1260]];
+
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const red = navigator.connection || {};
+  const lento = !!red.saveData || /(^|-)[23]g$/.test(red.effectiveType || "");   /* ahorro de datos o red lenta: sin vídeos */
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const entre = (v, a, b) => Math.max(a, Math.min(b, v));
+  /* bajar o subir hasta una altura. A mano y no con «smooth»: Safari lo deja a medias si a la vez cambia algo de la página. Si se toca la pantalla, se para */
+  let bajada = 0;
+  const irHasta = y => {
+    cancelAnimationFrame(bajada); y = Math.round(y);
+    if (reduce) { scrollTo({ top: y, behavior: "instant" }); return; }
+    const y0 = scrollY, t0 = performance.now(), ms = entre(Math.abs(y - y0) * .55, 280, 620);
+    const paso = n => { const k = entre((n - t0) / ms, 0, 1); scrollTo({ top: y0 + (y - y0) * (1 - (1 - k) ** 3), behavior: "instant" }); if (k < 1) bajada = requestAnimationFrame(paso); };
+    bajada = requestAnimationFrame(paso);
+  };
+  ["wheel", "touchstart"].forEach(t => addEventListener(t, () => cancelAnimationFrame(bajada), { passive: true }));
+
+  /* ===== correo: asunto y cuerpo ya escritos ===== */
+  const asunto = encodeURIComponent("Quiero probar ZaidMove"), cuerpo = encodeURIComponent("Hola ZaidSmart,\r\n\r\nMe gustaría probar ZaidMove cuando esté lista.\r\n\r\nUn saludo.");
+  $("#probar-2").href = `mailto:${CORREO}?subject=${asunto}&body=${cuerpo}`;
+  $("#probar-3").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CORREO)}&su=${asunto}&body=${cuerpo}`;
+
+  /* ===== móvil de la portada: tres grabaciones de la app. Se piden cuando la página ya ha cargado, y nunca con ahorro de datos o red lenta ===== */
+  (() => {
+    const root = $("#demo"), slides = $$(".slide", root), bs = $$(".dnav button", root), nota = $(".dnota span", root), videos = slides.map(s => $("video", s));
+    let cur = 0, user = false, vis = false, over = false, listo = false, t;
+    const cargar = k => { const v = videos[k]; if (v.dataset.poster) { v.poster = v.dataset.poster; v.style.background = `url(${v.dataset.poster}) 0 0/100% 100%`; delete v.dataset.poster; } if (listo && !lento && !reduce && v.dataset.src) { v.src = v.dataset.src; delete v.dataset.src; } };
+    videos.forEach(v => {
+      const ini = +v.dataset.ini || 0, fin = +v.dataset.fin || 0;
+      if (ini) v.addEventListener("loadedmetadata", () => { v.currentTime = ini; });
+      if (fin) v.addEventListener("timeupdate", () => { if (v.currentTime >= fin) v.currentTime = ini; });
+    });
+    const correr = () => {
+      const si = vis && !document.hidden;
+      videos.forEach((v, k) => { if (si && !reduce && k === cur && v.getAttribute("src")) v.play().catch(() => {}); else v.pause(); });
+      clearTimeout(t);
+      if (si && !reduce && !user && !over && listo && !lento) t = setTimeout(() => ver((cur + 1) % slides.length), +slides[cur].dataset.dur);
+    };
+    function ver(i, porUsuario) {
+      if (porUsuario) user = true;
+      cur = i; cargar(i);
+      slides.forEach((s, k) => { s.classList.toggle("on", k === i); s.setAttribute("aria-hidden", k !== i); });
+      bs.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+      nota.textContent = slides[i].dataset.nota;
+      correr();
+    }
+    bs.forEach((b, k) => b.addEventListener("click", () => ver(k, true)));
+    root.addEventListener("pointerenter", () => { over = true; correr(); });
+    root.addEventListener("pointerleave", () => { over = false; correr(); });
+    document.addEventListener("visibilitychange", correr);
+    /* el navegador puede entregar varios avisos juntos: «se ve ahora» es el último, y «se ha visto» es cualquiera de ellos */
+    new IntersectionObserver(es => { vis = es[es.length - 1].isIntersecting; correr(); }, { threshold: .2 }).observe($(".phone", root));
+    const luego = () => setTimeout(() => { listo = true; cargar(cur); correr(); }, 500);
+    if (document.readyState === "complete") luego(); else addEventListener("load", luego);
+  })();
+
+  /* ===================== LAS 7 LÍNEAS, EN VIVO ===================== */
+  const DIAS = { l: "Laborables", s: "Sábados", f: "Domingos y festivos" };
+  const NO = { l: "de lunes a viernes", s: "los sábados", f: "los domingos ni festivos" };
+  const NOMBRE_DIA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  const DESDE = 390, HASTA = 1350;        /* la tira va de 6:30 a 22:30 */
+  const N = D.lineas.length;
+  const hora = m => `${Math.floor(m / 60)}:${String(Math.floor(m) % 60).padStart(2, "0")}`;
+  const aMin = t => +t.slice(0, 2) * 60 + +t.slice(3);
+  const fecha = iso => iso.split("-").reverse().join("/");
+
+  /* la hora es siempre la de El Puerto, esté donde esté quien mira */
+  const reloj = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  const tipoDe = iso => { const d = new Date(iso + "T12:00:00Z").getUTCDay(); return D.festivos.includes(iso) || d === 0 ? "f" : d === 6 ? "s" : "l"; };
+  const ahora = () => {
+    const p = Object.fromEntries(reloj.formatToParts(new Date()).map(x => [x.type, x.value])), iso = `${p.year}-${p.month}-${p.day}`, h = +p.hour % 24;
+    return { iso, min: h * 60 + +p.minute, txt: `${h}:${p.minute}:${p.second}`, tipo: tipoDe(iso) };
+  };
+  const otroDia = (iso, k) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + k); return d.toISOString().slice(0, 10); };
+
+  /* todas las salidas de cada tipo de día, en orden */
+  const SAL = {};
+  for (const d of ["l", "s", "f"]) SAL[d] = D.lineas.flatMap((l, i) => l.d[d] ? l.d[d].s.flatMap(([c, ts], j) => ts.map(t => ({ m: aMin(t), l: i, c, j }))) : []).sort((a, b) => a.m - b.m || a.l - b.l);
+
+  const bp = $("#bp"), bpRes = $("#bp-res");
+  let hoy = ahora(), dia = hoy.tipo, T = null, linea = -1, fijada = null, verTodo = false;      /* T = null: ahora mismo; linea = -1: todas; fijada: la parada buscada */
+  const vigente = () => hoy.iso >= D.fuente.desde && hoy.iso < D.fuente.cambia;
+  const envivo = () => T === null && dia === hoy.tipo && vigente();
+  const cuandoes = () => T === null ? (dia === hoy.tipo ? hoy.min : DESDE) : T;
+  /* la primera salida de los próximos días (cuando hoy ya no queda ninguna) */
+  const primeraDespues = i => {
+    for (let k = 1; k < 8; k++) {
+      const iso = otroDia(hoy.iso, k), s = SAL[tipoDe(iso)].find(x => i < 0 || x.l === i);
+      if (s) return { ...s, cuando: k === 1 ? "mañana" : NOMBRE_DIA[new Date(iso + "T12:00:00Z").getUTCDay()], iso };
+    }
+    return null;
+  };
+  const falta = (m, t) => { const d = m - t; return d <= 0 ? "ya" : d < 60 ? `${d} min` : `${Math.floor(d / 60)} h${d % 60 ? " " + d % 60 : ""}`; };
+  const insignia = i => `<span class="ln k${i + 1}">${esc(D.lineas[i].c)}</span>`;
+
+  /* ---- la banda: reloj y una casilla por línea (son los botones para elegirla) ---- */
+  const banda = $("#banda");
+  banda.innerHTML = `<div class="reloj" role="presentation"><b id="reloj">${hoy.txt}</b><span>En El Puerto</span></div>`
+    + `<button type="button" role="tab" class="bl todas" data-l="-1" aria-controls="lx-card"><span class="bl-t">Todas</span></button>`
+    + D.lineas.map((l, i) => `<button type="button" role="tab" class="bl k${i + 1}" data-l="${i}" aria-controls="lx-card" aria-label="${esc(l.c)}, ${esc(l.n)}">${insignia(i)}<span class="bl-m"></span><span class="bl-c"></span></button>`).join("");
+  const bls = $$(".bl", banda), relojEl = $("#reloj"), relojQue = relojEl.nextElementSibling, UN_DIA = { l: "Un día laborable", s: "Un sábado", f: "Un festivo" };
+  /* el reloj dice siempre de qué hora son los minutos de al lado: la de ahora, con segundos, o la elegida en la tira. Así nadie lee como de ahora una espera que no lo es */
+  const pintarReloj = () => {
+    const ya = T === null && dia === hoy.tipo, a = ya ? hoy.txt : hora(cuandoes());
+    const b = !vigente() ? "Horario caducado" : ya ? "En El Puerto" : dia !== hoy.tipo ? UN_DIA[dia] : marcha ? "Hoy" : "Hora elegida";
+    if (relojEl.textContent !== a) relojEl.textContent = a;
+    if (relojQue.textContent !== b) relojQue.textContent = b;
+  };
+  const pintarBanda = () => {
+    const t = cuandoes(), vivo = envivo();
+    bls.forEach(b => {
+      const i = +b.dataset.l;
+      b.setAttribute("aria-selected", i === linea); b.tabIndex = i === linea ? 0 : -1;
+      if (i < 0) return;
+      const s = SAL[dia].find(x => x.l === i && x.m >= t);
+      let m, c;
+      if (s) { const d = s.m - t; m = d < 1 ? "<b>Ya</b>" : d < 60 ? `<b>${d}</b> min` : `<b>${hora(s.m)}</b>`; c = s.c; }
+      else if (vivo) { const p = primeraDespues(i); m = p ? `<b>${hora(p.m)}</b>` : "–"; c = p ? p.cuando : ""; }
+      else { m = "–"; c = D.lineas[i].d[dia] ? "Ya no sale" : "No circula"; }
+      const a = b.children[1], z = b.children[2];
+      if (a.innerHTML !== m) a.innerHTML = m;
+      if (z.textContent !== c) z.textContent = c;
+    });
+  };
+  banda.addEventListener("click", e => {
+    const b = e.target.closest(".bl"); if (!b) return;
+    elegir(+b.dataset.l);
+    /* si la banda se ha tocado desde la portada, se baja hasta el plano para ver qué ha cambiado */
+    const y = $("#lineas").getBoundingClientRect().top;
+    if (y > innerHeight * .35) irHasta(scrollY + y - $("#nav").offsetHeight + 1);
+  });
+  /* al pasar el ratón por una línea, en el plano de la portada se queda solo esa */
+  const hm = $(".hmapa"), hg = $$("g", hm);
+  const resaltar = i => { hm.classList.toggle("una", i >= 0); hg.forEach((g, k) => g.classList.toggle("on", k === i)); };
+  bls.forEach(b => { b.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") resaltar(+b.dataset.l); }); b.addEventListener("pointerleave", () => resaltar(-1)); });
+  banda.addEventListener("keydown", e => {
+    const k = bls.findIndex(b => +b.dataset.l === linea), n = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: bls.length - 1 }[e.key];
+    if (n === undefined) return;
+    e.preventDefault(); const b = bls[(n + bls.length) % bls.length]; elegir(+b.dataset.l); b.focus();
+  });
+
+  /* ---- el tablero: las siguientes de todas las líneas, o la ficha de una ---- */
+  const card = $("#lx-card"), cual = $("#cual"), cuando = $("#cuando");
+  let ultimo = "";
+  const cuantas = () => Math.max(3, 7 - bpRes.childElementCount);
+  const filas = (lista, t, dias) => `<ul class="sal">${lista.map(s => `<li>${insignia(s.l)}<span class="n">${esc(s.c)}</span><span class="h">${hora(s.m)}</span><span class="m">${dias ? esc(dias) : falta(s.m, t)}</span></li>`).join("")}</ul>`;
+  const tableroTodas = t => {
+    const suyas = fijada !== null ? P[fijada][1] : null, vale = x => !suyas || suyas.includes(x.l + 1), n = cuantas();
+    const s = SAL[dia].filter(x => x.m >= t && vale(x)).slice(0, n);
+    if (s.length) return `<h3 class="tb-t">Próximas salidas<small>${suyas ? "de sus líneas" : T === null && dia === hoy.tipo ? "hoy" : DIAS[dia].toLowerCase()}</small></h3>${filas(s, t)}`;
+    if (!envivo()) return `<h3 class="tb-t">A esta hora ya no sale ninguno.</h3>`;
+    const p = primeraDespues(suyas && suyas.length === 1 ? suyas[0] - 1 : -1), tp = tipoDe(p.iso);
+    return `<h3 class="tb-t">Hoy ya no sale ninguno más.<small>${esc(p.cuando)}</small></h3>${filas(SAL[tp].filter(vale).slice(0, n - 1), 0, " ")}`;
+  };
+  const ficha = t => {
+    const l = D.lineas[linea], v = l.d[dia], esHoy = dia === hoy.tipo && T === null;
+    let h = `<div class="k${linea + 1}"><div class="lx-h">${insignia(linea)}<h3>${esc(l.n)}</h3></div>`;
+    if (!v) return h + `<p class="lx-s">${esc(l.c)} no circula ${NO[dia]}.</p></div>`;
+    const cabs = v.s.map(([nom, ts]) => { const ms = ts.map(aMin), i = ms.findIndex(m => m >= t); return { nom, ms, i: i < 0 ? ms.length : i }; });
+    const todas = cabs.flatMap(c => c.ms);
+    h += `<p class="lx-s">De ${hora(Math.min(...todas))} a ${hora(Math.max(...todas))}, cada ${esc(v.e)}. ${l.p} paradas.</p>`;
+    h += cabs.map(c => {
+      const sig = c.ms.slice(c.i, c.i + 5);
+      return `<div class="lx-c"><h4>${esc(c.nom)} <span>${sig.length ? (sig[0] - t < 1 ? "sale ya" : "en " + falta(sig[0], t)) : "ya no sale más"}</span></h4>${sig.length ? `<div class="tms">${sig.map((m, k) => `<span class="tm${k ? "" : " next"}">${hora(m)}</span>`).join("")}</div>` : ""}</div>`;
+    }).join("");
+    /* el horario entero, plegado y por horas (cabeceras en columnas) */
+    const horas = [...new Set(todas.map(m => Math.floor(m / 60)))].sort((a, b) => a - b);
+    const celda = (c, H) => { const ms = c.ms.map((m, k) => [m, k]).filter(([m]) => Math.floor(m / 60) === H); return ms.length ? ms.map(([m, k]) => `<span class="${esHoy ? (k < c.i ? "past" : k === c.i ? "next" : "") : ""}"><span class="sr-only">${H}:</span>${String(m % 60).padStart(2, "0")}</span>`).join(" ") : `<span class="past" aria-hidden="true">·</span>`; };
+    return h + `<details class="hc"${verTodo ? " open" : ""}><summary><span class="t-abrir">Ver el horario completo</span><span class="t-cerrar">Ocultar el horario completo</span></summary>`
+      + `<table class="hr"><caption class="sr-only">Horario completo de ${esc(l.c)}: ${DIAS[dia].toLowerCase()}</caption><thead><tr><th scope="col">Hora</th>${cabs.map(c => `<th scope="col">${esc(c.nom)}</th>`).join("")}</tr></thead>`
+      + `<tbody>${horas.map(H => `<tr><th scope="row">${H} h</th>${cabs.map(c => `<td>${celda(c, H)}</td>`).join("")}</tr>`).join("")}</tbody></table></details></div>`;
+  };
+  const pintarTablero = () => {
+    const t = cuandoes();
+    let h = linea < 0 ? tableroTodas(t) : ficha(t);
+    if (!vigente()) h = `<p class="aviso">Este horario es el de invierno 2026/27: ya no está vigente y puede haber cambiado.</p>` + h;
+    if (h !== ultimo) {
+      const enResumen = card.contains(document.activeElement) && document.activeElement.tagName === "SUMMARY";
+      ultimo = h; card.innerHTML = h;
+      const d = $("details", card);
+      if (d) { d.addEventListener("toggle", () => { verTodo = d.open; }); if (enResumen) $("summary", d).focus(); }
+    }
+    const q = T !== null ? `a las ${hora(T)}` : dia === hoy.tipo ? "ahora" : dia === "s" ? "los sábados" : dia === "f" ? "en festivo" : "entre semana";
+    if (cuando.textContent !== q) cuando.textContent = q;
+    const l = linea < 0 ? "Las 7 líneas" : "La " + D.lineas[linea].c;
+    if (cual.textContent !== l) cual.textContent = l;
+  };
+
+  /* ---- el plano: se acerca a la línea elegida, enseña sus paradas y late cuando sale un bus de una cabecera ---- */
+  const cv = $("#vmapa-c"), svg = $("#vmapa"), gp = $("#v-paradas"), gc = $("#v-cabeceras"), gl = $("#v-pulsos"), sec = $("#lineas"), rot = $("#rotulos"), chin = $("#chincheta");
+  const pc = matchMedia("(min-width: 1001px)"), NS = "http://www.w3.org/2000/svg";
+  let vb = null, anim = 0, vecina = null;
+  const TODO = [Math.min(...B.map(b => b[0])), Math.min(...B.map(b => b[1])), Math.max(...B.map(b => b[2])), Math.max(...B.map(b => b[3]))];
+  gp.innerHTML = P.map(([, , x, y]) => `<circle class="pd" cx="${x}" cy="${y}"/>`).join("");
+  const puntos = [...gp.children];
+  /* con una línea elegida, cada parada se dibuja justo encima de su trazado (en la vista general, en medio del haz) */
+  const sitio = i => { const [, ls, x, y, s] = P[i], k = s && linea >= 0 ? ls.indexOf(linea + 1) : -1; return k < 0 ? [x, y] : [s[2 * k], s[2 * k + 1]]; };
+  /* rótulos de la vista general: los finales de línea y los barrios que nombran (cada uno, en una parada de verdad) */
+  const LUGARES = [["Fuentebravía",1872,932,"i","n"],["Urbaluz",3335,627,"d","d"],["C.C. El Paseo",3255,819,"d",""],["Doña Blanca",4026,824,"c","e"],["Valdelagrana",3116,1819,"d","d"],["Las Redes",2112,1222,"i",""]];       /* [rótulo, x, y, lado en el ordenador, lado en el móvil ("" = no sale)] */
+  const ROT_CAB = {"L1":[["C.C. El Paseo","C.C. El Paseo","d","i"],["Esc. Acuña","Esc. Acuña","i","e"]],"L2":[["C.C. El Paseo","C.C. El Paseo","d","i"],["Esc. Acuña","Esc. Acuña","i","e"]],"L3":[["Pza. Polvorista","T. Marítima","e","e"],["T. Marítima","T. Marítima","e2","e2"]],"L4":[["Urbaluz","Urbaluz","d","d"],["San Bartolomé","San Bartolomé","i","i"]],"L5":[["Poblado Dª Blanca","Poblado Dª Blanca","a","no"],["Pza. Polvorista","Pza. Polvorista","s","s"]],"L6":[["Fuentebravía","Fuentebravía","n","n"],["Pza. Toros","Pza. Toros","d","e"]],"L7":[["San Bartolomé","San Bartolomé","d","d"]]};       /* rótulos de las cabeceras de cada línea: [texto, cabecera, lado en el ordenador, lado en el móvil] */
+  const LADOS = { d: "18px, -50%", i: "calc(-100% - 14px), -50%", c: "-50%, 14px", e: "calc(-100% + 9px), 13px", e2: "calc(-100% + 9px), 33px", s: "-4px, 16px", n: "-9px, calc(-100% - 12px)", a: "-50%, calc(-100% - 14px)", no: "calc(-100% + 12px), calc(-100% - 14px)" };
+  /* qué trozo del plano se ve para que una caja quepa entera en el hueco libre (en el ordenador, el titular y el tablero van encima) */
+  const encuadre = b => {
+    const W = cv.clientWidth, H = cv.clientHeight;
+    let l = 26, r = 26, t = 30, a = 26;
+    if (pc.matches) {
+      const c = cv.getBoundingClientRect(), tb = $(".tabl").getBoundingClientRect(), tt = $(".vivo-t").getBoundingClientRect();
+      l = Math.max(40, tt.left - c.left); r = c.right - tb.left + 56; t = (tt.bottom - c.top) * .62; a = 54;
+    }
+    const bw = Math.max(b[2] - b[0], 300), bh = Math.max(b[3] - b[1], 200), e = Math.min((W - l - r) / bw, (H - t - a) / bh, 1.5);
+    const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+    return [cx - (l + (W - l - r) / 2) / e, cy - (t + (H - t - a) / 2) / e, W / e, H / e];
+  };
+  const aPx = (x, y) => [(x - vb[0]) / vb[2] * cv.clientWidth, (y - vb[1]) / vb[3] * cv.clientHeight];
+  const colocar = () => {
+    svg.setAttribute("viewBox", vb.map(v => v.toFixed(1)).join(" "));
+    svg.style.setProperty("--u", (vb[2] / cv.clientWidth).toFixed(4));
+    [...rot.children].forEach(s => { const [x, y] = aPx(+s.dataset.x, +s.dataset.y); s.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(${LADOS[s.dataset.d]})`; });
+    if (!chin.hidden) { const p = P[fijada !== null ? fijada : vecina]; if (p) { const [x, y] = aPx(...sitio(fijada !== null ? fijada : vecina)); chin.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; } }
+  };
+  const irA = (b, suave) => {
+    if (!cv.clientWidth) return;
+    const fin = encuadre(b), ini = vb; cancelAnimationFrame(anim);
+    if (!suave || !ini || reduce) { vb = fin; colocar(); return; }
+    const t0 = performance.now(), paso = n => { const k = entre((n - t0) / 520, 0, 1), s = 1 - (1 - k) ** 3; vb = ini.map((v, j) => v + (fin[j] - v) * s); colocar(); if (k < 1) anim = requestAnimationFrame(paso); };
+    anim = requestAnimationFrame(paso);
+  };
+  const cajaDe = () => { if (fijada !== null) { const p = P[fijada]; return [p[2] - 520, p[3] - 330, p[2] + 520, p[3] + 330]; } return linea < 0 ? TODO : B[linea]; };
+  const pintarPlano = suave => {
+    const solo = fijada !== null ? P[fijada][1] : linea >= 0 ? [linea + 1] : null;        /* las líneas que se quedan con color */
+    svg.classList.toggle("una", !!solo); sec.classList.toggle("elegida", !!solo);
+    $$(".rt", svg).forEach(r => r.classList.toggle("on", !!solo && solo.includes(+r.dataset.l + 1)));
+    const u = solo ? 4.6 : pc.matches ? 2.7 : 0;
+    puntos.forEach((c, i) => { const mia = i === fijada || (u && (!solo || P[i][1].some(l => solo.includes(l)))); c.style.display = mia ? "" : "none"; const [x, y] = sitio(i); c.setAttribute("cx", x); c.setAttribute("cy", y); c.style.r = `calc(${i === fijada ? 8 : u}px * var(--u, 2))`; });
+    const cb = linea < 0 ? null : CAB[D.lineas[linea].c];
+    gc.innerHTML = cb ? Object.values(cb).map(([x, y]) => `<circle class="cb k${linea + 1}" cx="${x}" cy="${y}"/>`).join("") : "";
+    const ls = (linea < 0 ? LUGARES : ROT_CAB[D.lineas[linea].c].map(([t, n, a, b]) => [t, ...cb[n], a, b])).map(([n, x, y, a, b]) => [n, x, y, pc.matches ? a : b]).filter(q => q[3]);
+    rot.innerHTML = ls.map(([n, x, y, d]) => `<span data-x="${x}" data-y="${y}" data-d="${d}">${esc(n)}</span>`).join("");
+    rot.style.opacity = fijada !== null ? 0 : 1;
+    irA(cajaDe(), suave);
+  };
+  const chincheta = i => {
+    if (i === null) { chin.hidden = true; return; }
+    const [n, ls] = P[i];
+    chin.firstElementChild.innerHTML = `${esc(n)}<div class="ls">${ls.map(c => insignia(c - 1)).join("")}</div>`;
+    chin.hidden = false; colocar();
+  };
+  const cercana = (e, radio) => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let mejor = null, dm = radio;
+    P.forEach((p, i) => { if (linea >= 0 && !p[1].includes(linea + 1)) return; const [a, b] = aPx(...sitio(i)), d = Math.hypot(a - x, b - y); if (d < dm) { dm = d; mejor = i; } });
+    return mejor;
+  };
+  svg.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || fijada !== null || !vb) return; const i = cercana(e, 16); if (i !== vecina) { vecina = i; chincheta(i); } });
+  svg.addEventListener("pointerleave", () => { if (fijada === null && vecina !== null) { vecina = null; chincheta(null); } });
+  svg.addEventListener("click", e => {
+    const i = cercana(e, linea < 0 && !pc.matches ? 0 : 20), r = e.target.closest(".toque");
+    if (i !== null) { vecina = i; chincheta(i); return; }
+    vecina = null; if (fijada === null) chincheta(null);
+    if (r) elegir(+r.dataset.l);
+  });
+  const late = s => {
+    if (reduce) return;
+    const p = CAB[D.lineas[s.l].c][s.c]; if (!p || !vb) return;
+    const c = document.createElementNS(NS, "circle"), u = vb[2] / cv.clientWidth;
+    c.setAttribute("class", "pulso k" + (s.l + 1)); c.setAttribute("cx", p[0]); c.setAttribute("cy", p[1]); c.setAttribute("r", 34 * u); c.style.stroke = "var(--kn)";
+    gl.appendChild(c);
+    c.animate([{ transform: "scale(.12)", opacity: 1 }, { transform: "scale(1)", opacity: 0 }], { duration: 1100, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => c.remove();
+    while (gl.childElementCount > 14) gl.firstElementChild.remove();
+  };
+
+  /* ---- la tira del día: cada raya es una salida (hacia arriba, desde una cabecera; hacia abajo, desde la otra) ---- */
+  const tira = $("#tira"), zona = $("#tira-z"), ts = $("#tira-s"), tp = $("#tira-p"), tb = $("b", tp), pas = $("#tira-pas"), bAhora = $("#b-ahora"), bPlay = $("#b-play");
+  $("#tira-l").innerHTML = D.lineas.map((l, i) => insignia(i)).join("");
+  ts.setAttribute("viewBox", `${DESDE} 0 ${HASTA - DESDE} 224`);        /* 7 filas de 32 */
+  zona.setAttribute("aria-valuemin", DESDE); zona.setAttribute("aria-valuemax", HASTA);
+  $("#tira-h").innerHTML = [8, 10, 12, 14, 16, 18, 20, 22].map(h => `<span style="left:${((h * 60 - DESDE) / (HASTA - DESDE) * 100).toFixed(2)}%">${h}</span>`).join("");
+  const pintarDia = () => {
+    ts.innerHTML = D.lineas.map((l, i) => {
+      const y = i * 32 + 16, v = l.d[dia], solo = v && v.s.length < 2;
+      return `<line x1="${DESDE}" x2="${HASTA}" y1="${y}" y2="${y}"/>` + (v ? `<path class="k${i + 1}${i === linea ? " on" : ""}" d="${SAL[dia].filter(s => s.l === i).map(s => `M${s.m} ${solo ? y - 9 : y + (s.j ? 1.5 : -1.5)}v${solo ? 18 : s.j ? 10 : -10}`).join("")}"/>` : "");
+    }).join("");
+    tira.classList.toggle("una", linea >= 0);
+    $$("#tira-l .ln").forEach((b, i) => b.classList.toggle("on", i === linea));
+    $("#tipo-dia").innerHTML = Object.keys(DIAS).map(k => `<button type="button" data-d="${k}" aria-pressed="${k === dia}">${DIAS[k]}</button>`).join("");
+  };
+  const pintarHora = () => {
+    const t = cuandoes(), f = entre((t - DESDE) / (HASTA - DESDE), 0, 1), w = zona.clientWidth, x = f * w;
+    tp.style.transform = `translateX(${(f * 100).toFixed(3)}%)`; pas.style.transform = `scaleX(${f.toFixed(4)})`;
+    tb.textContent = envivo() ? `Ahora ${hora(t)}` : hora(t);
+    const mitad = tb.offsetWidth / 2, izq = zona.getBoundingClientRect().left - tira.getBoundingClientRect().left;
+    tb.style.transform = `translateX(calc(-50% + ${(Math.max(0, mitad - izq - x) - Math.max(0, mitad - (w - x))).toFixed(1)}px))`;
+    zona.setAttribute("aria-valuenow", Math.round(entre(t, DESDE, HASTA))); zona.setAttribute("aria-valuetext", `${hora(t)}, ${DIAS[dia].toLowerCase()}`);
+    bAhora.hidden = intro || (T === null && dia === hoy.tipo);
+  };
+
+  /* ---- mover la hora ---- */
+  let antes = cuandoes(), pend = 0;
+  const refrescar = () => { pend = 0; pintarReloj(); pintarBanda(); pintarTablero(); pintarHora(); };
+  const ponerHora = t => {
+    T = t === null ? null : entre(Math.round(t), DESDE, HASTA);
+    const n = cuandoes(), a = Math.min(antes, n), b = Math.max(antes, n);
+    if (b - a <= 45) SAL[dia].filter(s => (n >= antes ? s.m > a && s.m <= b : s.m >= a && s.m < b) && (linea < 0 || s.l === linea)).slice(-5).forEach(late);
+    antes = n;
+    if (!pend) pend = requestAnimationFrame(refrescar);
+  };
+  let marcha = 0, intro = false;
+  const parar = () => { if (!marcha) return; cancelAnimationFrame(marcha); marcha = 0; intro = false; if (!pend) pend = requestAnimationFrame(refrescar); bPlay.lastElementChild.textContent = "Ver el día entero"; $("path", bPlay).setAttribute("d", "M3 1.5v13l11-6.5z"); };
+  const correrDia = (a, b, ms, alFinal) => {
+    const t0 = performance.now(), paso = n => { const k = entre((n - t0) / ms, 0, 1); ponerHora(a + (b - a) * k); if (k < 1) marcha = requestAnimationFrame(paso); else { parar(); if (alFinal) alFinal(); } };
+    antes = a; marcha = requestAnimationFrame(paso);
+  };
+  bPlay.addEventListener("click", () => {
+    if (marcha) { parar(); return; }
+    bPlay.lastElementChild.textContent = "Parar"; $("path", bPlay).setAttribute("d", "M3 2h3.5v12H3zM9.5 2H13v12H9.5z");
+    const s = SAL[dia].filter(x => linea < 0 || x.l === linea), a = T !== null && T < HASTA - 60 ? T : (s.length ? s[0].m : 420) - 8;
+    correrDia(a, HASTA, (HASTA - a) * 17);
+  });
+  const volver = () => { parar(); hoy = ahora(); const cambia = dia !== hoy.tipo; dia = hoy.tipo; if (cambia) pintarDia(); antes = hoy.min; ponerHora(null); };
+  bAhora.addEventListener("click", () => { volver(); zona.focus({ preventScroll: true }); });
+  $("#tipo-dia").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; parar(); dia = b.dataset.d; if (dia !== hoy.tipo && T === null) T = entre(hoy.min, 480, 1290); if (dia === hoy.tipo && T !== null && Math.abs(T - hoy.min) < 2) T = null; pintarDia(); antes = cuandoes(); refrescar(); const n = $(`[data-d="${dia}"]`, e.currentTarget); if (n) n.focus({ preventScroll: true }); });
+
+  /* arrastrar: con el ratón, desde el primer clic; con el dedo, cuando va de lado (en vertical la página baja como siempre) */
+  const arrastrable = (el, mover, alEmpezar) => {
+    let id = null, x0 = 0, dentro = false;
+    el.addEventListener("pointerdown", e => { if (e.button || id !== null || e.target.closest("a, button, input")) return; id = e.pointerId; x0 = e.clientX; dentro = e.pointerType === "mouse"; if (dentro) { el.setPointerCapture(id); if (alEmpezar) alEmpezar(); mover(e); } });
+    el.addEventListener("pointermove", e => { if (e.pointerId !== id) return; if (!dentro && Math.abs(e.clientX - x0) > 5) { dentro = true; el.setPointerCapture(id); if (alEmpezar) alEmpezar(); } if (dentro) mover(e); });
+    el.addEventListener("pointerup", e => { if (e.pointerId !== id) return; if (!dentro) { if (alEmpezar) alEmpezar(); mover(e); } id = null; });
+    el.addEventListener("pointercancel", e => { if (e.pointerId === id) id = null; });
+  };
+  let tocada = false;
+  arrastrable(zona, e => { const r = zona.getBoundingClientRect(); ponerHora(DESDE + (e.clientX - r.left) / r.width * (HASTA - DESDE)); }, () => { tocada = true; parar(); });
+  zona.addEventListener("keydown", e => {
+    const t = cuandoes(), n = { ArrowRight: t + (e.shiftKey ? 30 : 5), ArrowUp: t + 5, ArrowLeft: t - (e.shiftKey ? 30 : 5), ArrowDown: t - 5, PageUp: t + 60, PageDown: t - 60, Home: DESDE, End: HASTA }[e.key];
+    if (e.key === "Escape") { volver(); return; }
+    if (n === undefined) return;
+    e.preventDefault(); tocada = true; parar(); ponerHora(n);
+  });
+
+  function elegir(i) {
+    linea = i; fijada = null; vecina = null; chincheta(null);
+    pintarDia(); refrescar(); pintarPlano(true);
+    const b = bls.find(x => +x.dataset.l === i);
+    if (banda.scrollWidth > banda.clientWidth) banda.scrollTo({ left: b.offsetLeft - (banda.clientWidth - b.offsetWidth) / 2, behavior: reduce ? "auto" : "smooth" });
+  }
+
+  /* ---- buscador de paradas: la enseña en el plano, con sus líneas ---- */
+  const norm = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const NP = P.map(p => norm(p[0]));
+  const buscarParada = () => {
+    const q = norm(bp.value.trim());
+    if (q.length < 2) { bpRes.innerHTML = ""; if (fijada !== null) { fijada = null; chincheta(null); pintarPlano(true); } refrescar(); return; }
+    const ws = q.split(/\s+/), hit = P.map((p, i) => i).filter(i => ws.every(w => NP[i].includes(w))).sort((a, b) => (NP[b].startsWith(q) - NP[a].startsWith(q)) || P[a][0].localeCompare(P[b][0], "es"));
+    bpRes.innerHTML = hit.length
+      ? hit.slice(0, 5).map(i => `<li><button type="button" class="ir" data-p="${i}">${esc(P[i][0])}</button><span class="bp-l">${P[i][1].map(c => `<button type="button" class="ln k${c}" data-l="${c - 1}" aria-label="Ver la línea L${c}">L${c}</button>`).join("")}</span></li>`).join("") + (hit.length > 5 ? `<li class="vacio">Y ${hit.length - 5} más. Escribe algo más.</li>` : "")
+      : `<li class="vacio">No hay ninguna parada con ese nombre.</li>`;
+    refrescar();
+  };
+  const verParada = i => {
+    linea = -1; fijada = i; vecina = null; pintarDia(); refrescar(); pintarPlano(true); chincheta(i);
+    /* en el móvil el plano queda arriba: se cierra el teclado y se sube a verlo (en el fotograma siguiente, con todo ya colocado) */
+    bp.blur();
+    if (!pc.matches) requestAnimationFrame(() => { const r = cv.getBoundingClientRect(); irHasta(scrollY + r.top - (innerHeight - r.height) / 2); });
+  };
+  bp.addEventListener("focus", () => { tocada = true; });
+  bp.addEventListener("input", buscarParada);
+  bp.addEventListener("keydown", e => { if (e.key === "Enter") { const b = $(".ir", bpRes); if (b) { e.preventDefault(); verParada(+b.dataset.p); } } });
+  bpRes.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.p) verParada(+b.dataset.p); else elegir(+b.dataset.l); });
+
+  /* ---- fuente y puesta en marcha ---- */
+  const F = D.fuente;
+  $("#fuente").innerHTML = `Cada raya es una salida del <a href="${esc(F.url)}" target="_blank" rel="noopener">horario oficial</a> de Puerto Bus (invierno 2026/27, consultado el ${fecha(F.consultado)}). No es un GPS. Puede cambiar a partir del ${fecha(F.cambia)}. Colores aproximados. Mapa © OpenStreetMap contributors.`;
+  pintarDia(); refrescar();
+  const alCambiarTamano = () => { if (cv.clientWidth) { cancelAnimationFrame(anim); pintarPlano(false); } pintarHora(); };
+  if ("ResizeObserver" in window) new ResizeObserver(alCambiarTamano).observe(cv); else { alCambiarTamano(); addEventListener("resize", alCambiarTamano); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(alCambiarTamano);
+  let minuto = hoy.min;
+  setInterval(() => {
+    const iba = T === null && dia === hoy.tipo;
+    hoy = ahora();
+    if (iba && dia !== hoy.tipo) { dia = hoy.tipo; pintarDia(); }        /* a medianoche, si iba «ahora», pasa al horario del día nuevo */
+    if (T === null) pintarReloj();
+    if (hoy.min === minuto) return;
+    minuto = hoy.min;
+    if (T === null && dia === hoy.tipo) ponerHora(null); else refrescar();
+  }, 1000);
+  /* la primera vez que se ve la tira, el día corre solo hasta ahora: así se nota que se arrastra */
+  if (!reduce && "IntersectionObserver" in window) new IntersectionObserver((es, o) => {
+    if (!es.some(e => e.isIntersecting)) return;
+    o.disconnect();
+    if (tocada || T !== null || !envivo() || hoy.min < DESDE + 60) return;
+    intro = true; correrDia(DESDE, Math.min(hoy.min, HASTA), 1500, () => ponerHora(null));
+  }, { threshold: .6 }).observe(zona);
+
+  /* ===== qué hace: la línea avanza y las paradas van saliendo ===== */
+  (() => {
+    const r = $("#ruta");
+    [...r.children].forEach((li, i) => li.style.setProperty("--i", i));
+    if (reduce || !("IntersectionObserver" in window)) return;
+    r.classList.add("lista");
+    new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); r.classList.add("ya"); } }, { threshold: .15 }).observe(r);
+  })();
+
+  /* ===== comparar: el interruptor elige con qué (PDF / Rotabus); las pestañas, la situación. Sin JS se ve todo ===== */
+  (() => {
+    const sw = $(".cmp-sw"), bsw = $$("button", sw), modos = bsw.map(b => $("#" + b.dataset.m));
+    const poner = k => { modos.forEach((m, i) => { m.hidden = i !== k; }); bsw.forEach((b, i) => b.setAttribute("aria-pressed", i === k)); };
+    bsw.forEach((b, k) => b.addEventListener("click", () => poner(k)));
+    /* el enlace directo «#rotabus» abre ya esa comparación */
+    const ir = () => { if (location.hash === "#rotabus") poner(1); };
+    poner(0); ir(); addEventListener("hashchange", ir);
+  })();
+  $$(".cp").forEach(caja => {
+    const items = $$("[data-tab]", caja), lista = $(".cp-tabs", caja), pre = caja.id;
+    let sel = 0, tocado = false;
+    lista.innerHTML = items.map((it, i) => `<button type="button" role="tab" class="cp-tab" id="${pre}t-${i}" aria-controls="${pre}-${i}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-${esc(it.dataset.ico)}"/></svg><span>${esc(it.dataset.tab)}</span></button>`).join("");
+    const bs = $$(".cp-tab", lista);
+    items.forEach((it, i) => { it.id = pre + "-" + i; it.setAttribute("role", "tabpanel"); it.setAttribute("aria-labelledby", pre + "t-" + i); });
+
+    /* ---- las grabaciones de la app: solo suena la de la situación elegida, y solo mientras se ve (nunca con ahorro de datos, red lenta o movimiento reducido) ---- */
+    const vids = $$("video", caja);
+    const lento = !!(navigator.connection && (navigator.connection.saveData || /(^|-)(2g|3g)$/.test(navigator.connection.effectiveType || "")));
+    const vistos = new Set();   /* los teléfonos con grabación que se ven (al menos un 20 %) */
+    const correr = () => vids.forEach(v => {
+      if (vistos.has(v.parentNode) && !document.hidden && !reduce && !lento && items[sel].contains(v)) {
+        if (!v.getAttribute("src")) v.src = v.dataset.src;
+        v.play().catch(() => {});
+      } else v.pause();
+    });
+    vids.forEach(v => {
+      v.addEventListener("playing", () => v.classList.add("on"), { once: true });
+      const ini = +v.dataset.ini || 0, fin = +v.dataset.fin || 0;
+      if (ini) v.addEventListener("loadedmetadata", () => { v.currentTime = ini; });
+      if (fin) v.addEventListener("timeupdate", () => { if (v.currentTime >= fin) v.currentTime = ini; });
+    });
+    if (vids.length) {
+      const io = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) vistos.add(e.target); else vistos.delete(e.target); }); correr(); }, { threshold: .2 });
+      vids.forEach(v => io.observe(v.parentNode));
+      document.addEventListener("visibilitychange", correr);
+    }
+
+    /* ---- el visor del PDF (solo en la comparación con el PDF): es uno solo y se muda al hueco de la situación elegida ---- */
+    const visor = $(".pdf", caja);
+    let hojas = null, ir = () => {}, pintar = () => {};
+    if (visor) {
+      hojas = $(".pdf-hojas", visor);
+      const pag = $(".pdf-pag b", visor), ant = $(".pdf-prev", visor), sig = $(".pdf-next", visor), pags = $$("img", hojas);
+      const paso = () => (pags[1].getBoundingClientRect().left - pags[0].getBoundingClientRect().left) || 1;
+      const actual = () => Math.max(0, Math.min(pags.length - 1, Math.round(hojas.scrollLeft / paso())));
+      /* mientras una página se desliza, el siguiente clic cuenta desde donde va a llegar (dos clics seguidos = dos páginas) */
+      let destino = null, tdest = 0;
+      const base = () => destino !== null ? destino : actual();
+      ir = (i, suave = true) => {
+        i = Math.max(0, Math.min(pags.length - 1, i)); destino = i; clearTimeout(tdest); tdest = setTimeout(() => { destino = null; }, 800);
+        hojas.scrollTo({ left: i * paso(), behavior: suave && !reduce ? "smooth" : "auto" });
+      };
+      /* las páginas de al lado no asoman: se piden antes de pasar a ellas, o llegarían en blanco (nada se pide hasta que el visor se ve) */
+      let visto = false;
+      const pedir = i => { if (visto || tocado) pags.slice(Math.max(0, i - 1), i + 3).forEach(im => { im.loading = "eager"; }); };
+      let raf = 0, hoja = 0, ancho = 0;
+      pintar = () => { raf = 0; const i = hoja = actual(); pag.textContent = i + 1; ant.disabled = i === 0; sig.disabled = i === pags.length - 1; pedir(i); };
+      hojas.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(pintar); }, { passive: true });
+      ant.addEventListener("click", () => { tocado = true; ir(base() - 1); });
+      sig.addEventListener("click", () => { tocado = true; ir(base() + 1); });
+      hojas.addEventListener("keydown", e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d) return; e.preventDefault(); tocado = true; ir(base() + d); });
+      ["pointerdown", "wheel", "touchstart"].forEach(ev => hojas.addEventListener(ev, () => { tocado = true; }, { passive: true }));
+      /* al girar el móvil o cambiar la ventana sigue a la vista la misma página, entera (sin esto podía quedarse a medias entre dos) */
+      if (window.ResizeObserver) new ResizeObserver(() => {
+        const w = hojas.clientWidth; if (!w || w === ancho) return;
+        const i = destino !== null ? destino : hoja; ancho = w;
+        hojas.scrollTo({ left: i * paso(), behavior: "instant" });
+      }).observe(hojas);
+      /* con el ratón también se arrastra (con el dedo lo hace el propio navegador) */
+      let mano = null, tmano = 0;
+      hojas.addEventListener("dragstart", e => e.preventDefault());
+      hojas.addEventListener("pointerdown", e => {
+        if (e.pointerType !== "mouse" || e.button) return;
+        clearTimeout(tmano); mano = { x: e.clientX, s: hojas.scrollLeft, i: base() };
+        hojas.setPointerCapture(e.pointerId); hojas.classList.add("asida");
+      });
+      hojas.addEventListener("pointermove", e => { if (mano) hojas.scrollLeft = mano.s + mano.x - e.clientX; });
+      ["pointerup", "pointercancel"].forEach(ev => hojas.addEventListener(ev, e => {
+        if (!mano) return;
+        const dx = mano.x - e.clientX;
+        ir(mano.i + (ev === "pointerup" && Math.abs(dx) > 40 ? Math.sign(dx) : 0)); mano = null;
+        tmano = setTimeout(() => hojas.classList.remove("asida"), 800);
+      }));
+      pintar();
+      /* la primera vez que se ve, pasa solo hasta la página 3 (la línea 3, como en la app): así se nota que se desliza */
+      new IntersectionObserver((es, ob) => {
+        if (!es.some(e => e.isIntersecting)) return;
+        visto = true; pedir(actual());
+        if (!es.some(e => e.intersectionRatio >= .6)) return;
+        ob.disconnect();
+        const pasar = () => { if (!tocado) ir(2); };
+        setTimeout(() => { if (pags[2].complete) pasar(); else pags[2].addEventListener("load", pasar, { once: true }); }, 450);
+      }, { threshold: [0, .6] }).observe(visor);
+    }
+
+    function elegir(i, foco, anima, dir) {
+      const x = hojas ? hojas.scrollLeft : 0;   /* antes de ocultar la situación anterior: oculto, el visor diría 0 */
+      sel = i;
+      items.forEach((it, k) => it.classList.toggle("on", k === i));
+      bs.forEach((b, k) => { b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1; });
+      /* la captura de la situación elegida se pide ya (la carga perezosa de Safari espera a que esté casi a la vista) */
+      $$(".phone img", items[i]).forEach(im => { im.loading = "eager"; });
+      if (visor) {
+        const hueco = $(".pdf-slot", items[i]);
+        if (hueco && visor.parentNode !== hueco) { hueco.appendChild(visor); hojas.scrollLeft = x; pintar(); }
+      }
+      if (anima && !reduce) {
+        items[i].classList.remove("in", "in-d", "in-i"); void items[i].offsetWidth;
+        items[i].classList.add(dir > 0 ? "in-d" : dir < 0 ? "in-i" : "in");
+      }
+      if (foco) bs[i].focus();
+      correr();
+    }
+    bs.forEach((b, i) => b.addEventListener("click", () => elegir(i, false, true, i > sel ? 1 : -1)));
+    lista.addEventListener("keydown", e => {
+      const k = { ArrowRight: sel + 1, ArrowLeft: sel - 1, Home: 0, End: bs.length - 1 }[e.key];
+      if (k === undefined) return;
+      e.preventDefault(); elegir((k + bs.length) % bs.length, true, true);
+    });
+    /* con el dedo, de lado: la situación siguiente o la anterior (no vale si el dedo empieza en el visor del PDF, que se desliza solo) */
+    let x0 = 0, y0 = 0, vale = false;
+    caja.addEventListener("touchstart", e => { const t = e.touches[0]; vale = e.touches.length === 1 && !e.target.closest(".pdf, .cp-tabs, a, button, summary"); x0 = t.clientX; y0 = t.clientY; }, { passive: true });
+    caja.addEventListener("touchend", e => {
+      if (!vale) return;
+      vale = false;
+      const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+      if (Math.abs(dx) < 64 || Math.abs(dx) < 1.8 * Math.abs(dy)) return;
+      const k = sel + (dx < 0 ? 1 : -1);
+      if (k >= 0 && k < items.length) elegir(k, false, true, dx < 0 ? 1 : -1);
+    }, { passive: true });
+  });
+
+  /* ===== de día y de noche: la capa de noche es una copia de la de día con las capturas en oscuro; se ve a la derecha del tirador ===== */
+  (() => {
+    const sec = $("#noche"), capa = $("#dn-dia"), copia = capa.cloneNode(true);
+    copia.removeAttribute("id"); copia.className = "dn-capa dn-noche"; copia.setAttribute("aria-hidden", "true");
+    $$("img", copia).forEach(im => { im.src = im.dataset.noche; im.alt = ""; });
+    sec.appendChild(copia);
+    const t = document.createElement("div");
+    t.className = "dn-t"; t.tabIndex = 0;
+    [["role", "slider"], ["aria-label", "De día a de noche"], ["aria-valuemin", 0], ["aria-valuemax", 100]].forEach(([a, v]) => t.setAttribute(a, v));
+    t.innerHTML = "<span></span>"; sec.appendChild(t);
+    let x = 50, tocado = false, raf = 0;
+    const poner = v => { x = entre(v, 0, 100); if (!raf) raf = requestAnimationFrame(() => { raf = 0; sec.style.setProperty("--x", x.toFixed(2) + "%"); t.setAttribute("aria-valuenow", Math.round(x)); t.setAttribute("aria-valuetext", x > 60 ? "de día" : x < 40 ? "de noche" : "mitad de día, mitad de noche"); }); };
+    poner(50);
+    arrastrable(sec, e => { const r = sec.getBoundingClientRect(); poner((e.clientX - r.left) / r.width * 100); }, () => { tocado = true; });
+    t.addEventListener("keydown", e => { const n = { ArrowRight: x + 5, ArrowLeft: x - 5, Home: 0, End: 100 }[e.key]; if (n === undefined) return; e.preventDefault(); tocado = true; poner(n); });
+    sec.addEventListener("dragstart", e => e.preventDefault());       /* si no, al agarrar la foto con el ratón el navegador se la lleva */
+    /* la primera vez, el tirador se mueve un poco solo */
+    if (!reduce && "IntersectionObserver" in window) new IntersectionObserver((es, o) => {
+      if (!es.some(e => e.isIntersecting)) return;
+      o.disconnect();
+      const t0 = performance.now(), paso = n => { if (tocado) return; const k = Math.min(1, (n - t0) / 1900); poner(50 + Math.sin(k * Math.PI * 2) * 17 * (1 - k * .35)); if (k < 1) requestAnimationFrame(paso); else poner(50); };
+      setTimeout(() => requestAnimationFrame(paso), 350);
+    }, { threshold: .55 }).observe($(".phone", capa));
+  })();
+})();
+</script>
+</body>
+</html>

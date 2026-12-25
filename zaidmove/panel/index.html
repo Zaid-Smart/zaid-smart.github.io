@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es" class="dia">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Aquí se escribe una contraseña: solo se carga lo propio, y solo se habla con las cuentas (Firebase, de Google), con el programa que manda nuestros correos y, ya dentro, con el dibujo de las calles (OpenFreeMap). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://tiles.openfreemap.org; worker-src blob:; child-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Panel privado · ZaidMove</title>
+<!-- La tarjeta que sale al mandar el enlace por WhatsApp y demás. Sin og:url a propósito: hay programas que abren esa dirección en vez de la que se manda, y se perdería el final, que es lo que deja poner la contraseña. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZaidMove">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Panel privado · ZaidMove">
+<meta property="og:description" content="Para ayuntamientos y empresas de autobús.">
+<meta property="og:image" content="https://zaid-smart.github.io/zaidmove/compartir-panel.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="El plano de la bahía con las líneas de bus de El Puerto">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#35e0a5">
+<link rel="icon" type="image/png" href="../icono-48.png">
+<link rel="apple-touch-icon" href="../icono-180.png">
+<link rel="preload" href="../../assets/fonts/sofia-400-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/base.css">
+<script src="puerta.js?v=da1492e4"></script>
+<style>
+  /* sin la animación de pasar de página: aquí se cambian los estilos al abrir el panel, y con ella Safari se cerraba */
+  @view-transition { navigation: none; }
+
+  /* La puerta del panel: a un lado el plano (la bahía de El Puerto), al otro la entrada. Colores planos, como la página de ZaidMove */
+  body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(440px, 38vw); min-height: 100vh; min-height: 100svh; }
+
+  .lado { --q: max(1.02svh, .56vw); position: sticky; top: 0; align-self: start; height: 100vh; height: 100svh; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 18px var(--gutter) 16.5vh; background: var(--mar); }
+  .plano { position: absolute; z-index: -1; left: calc(-34 * var(--q)); top: calc(-7.5 * var(--q)); width: calc(176 * var(--q)); height: auto; max-width: none; background: var(--bg); }
+  .lado .brand { align-self: flex-start; }
+  .lado h1 { font-size: clamp(56px, min(7.4vw, 13.6svh), 142px); line-height: .88; }
+  .lado p { margin-top: 18px; max-width: 24ch; font-size: clamp(19px, 1.45vw, 25px); font-weight: 600; line-height: 1.3; text-wrap: balance; }
+
+  main { --bg: #0e1b26; --text: #f3f6f4; --muted: #a8b8c2; --foco: #35e0a5; --accion: #35e0a5; --accion-t: #0e1b26; color-scheme: dark; display: grid; align-content: center; padding: 40px clamp(28px, 4.4vw, 92px); background: var(--bg); color: var(--text); }
+  main > * { width: min(100%, 460px); min-width: 0; margin-inline: auto; }
+  h2 { font-size: clamp(42px, 3.6vw, 66px); outline: none; overflow-wrap: anywhere; }
+  form > p { margin-top: 14px; color: var(--muted); font-size: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+  label { display: block; margin: 22px 0 7px; font-weight: 700; font-size: 17px; }
+  .campo { position: relative; }
+  input:not(.sr-only) { display: block; width: 100%; min-height: 56px; padding: 10px 16px; border: 0; border-radius: 13px; background: #fff; color: #0e1b26; font: 600 18.5px/1.2 var(--body); -webkit-appearance: none; appearance: none; }
+  .con-ver input { padding-right: 92px; }
+  .marca { display: flex; align-items: center; gap: 11px; min-height: 44px; margin: 14px 0 0; font-weight: 600; font-size: 17px; cursor: pointer; }
+  .marca input { flex: none; width: 28px; min-height: 28px; height: 28px; padding: 0; border-radius: 8px; cursor: pointer; }
+  .marca input:checked { background: var(--foco) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%230e1b26' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round' d='M5.5 12.5l4.4 4.4L18.5 8'/%3E%3C/svg%3E") center / 24px no-repeat; }
+  input[aria-invalid="true"] { box-shadow: 0 0 0 3px #ffb02e; }
+  .ver { position: absolute; right: 5px; top: 5px; min-width: 78px; height: 46px; border: 0; border-radius: 10px; background: #e6ebe8; color: #0e1b26; font: 700 16px/1 var(--body); cursor: pointer; }
+  .fallo { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; color: #ffc25c !important; font-weight: 700; }
+  .fallo svg { flex: none; width: 24px; height: 24px; }
+  .fallo.bien { color: var(--foco) !important; }
+  .nota { margin-top: 14px; color: var(--muted); font-size: 16px; line-height: 1.4; }
+  #despues { outline: none; }
+  #despues b { color: var(--text); overflow-wrap: anywhere; }
+  main .btn { margin-top: 26px; }
+  #entrar .btn, #nueva .btn, #mandar { width: 100%; }
+  .otra + .otra { margin-top: 14px !important; }
+  .enlace[disabled] { opacity: .5; cursor: default; }
+  main .actions { margin-top: 26px; }
+  main .actions .btn { flex: 1 1 190px; margin-top: 0; }
+  .btn[disabled] { opacity: .6; cursor: default; transform: none; }
+  .otra { margin-top: 22px !important; }
+  .enlace { display: inline-block; padding: 11px 2px; margin: -11px -2px; border: 0; background: none; color: var(--text); font: 700 18px/1.3 var(--body); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; cursor: pointer; }
+
+  /* mientras se abre: un autobús por su línea */
+  .espera { display: none; }
+  .espera p { font: 900 clamp(28px, 2.4vw, 40px)/1.1 var(--display); letter-spacing: -.02em; }
+  .via { position: relative; height: 10px; margin-top: 26px; border-radius: 5px; background: #24353f; overflow: hidden; }
+  .via::before { content: ""; position: absolute; inset: 0 70% 0 0; border-radius: 5px; background: var(--foco); animation: via 1.25s cubic-bezier(.5, 0, .5, 1) infinite alternate; }
+  @keyframes via { to { transform: translateX(233%); } }
+  .abriendo .espera { display: block; }
+  .abriendo form { display: none; }
+  .aparte { padding: 14px 18px; border-radius: 13px; background: #ffb02e; color: #0e1b26; font-weight: 700; }
+
+  @media (max-width: 900px) and (min-height: 481px), (max-width: 640px) {
+    body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .lado { --q: 1.1vw; position: relative; align-self: stretch; height: auto; min-height: min(64vw, clamp(212px, 35svh, 330px)); padding: 14px var(--gutter) 24px; }
+    .plano { left: calc(-19 * var(--q)); top: calc(-31.5 * var(--q)); }        /* las letras, sobre el mar */
+    .lado h1 { font-size: clamp(46px, 14.5vw, 96px); }
+    .lado p { margin-top: 10px; font-size: clamp(15.5px, 4.35vw, 17px); max-width: none; }
+    main { align-content: start; padding: 30px var(--gutter) 44px; }
+    h2 { font-size: 40px; }
+    label { margin-top: 18px; }
+    main .btn, main .actions { margin-top: 22px; }
+  }
+  @media (pointer: coarse) { .lado .brand { min-height: 44px; margin-block: -6px; } }
+  /* móvil tumbado: como en el ordenador, a dos lados */
+  @media (max-height: 480px) and (min-width: 641px) {
+    body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+    .lado { --q: max(1.24svh, .56vw); padding: 14px var(--gutter) 28px; }
+    .lado h1 { font-size: 46px; }
+    .lado p { margin-top: 10px; font-size: 17px; }
+    main { padding: 18px 32px; }
+    h2 { font-size: 34px; }
+    label { margin: 12px 0 5px; }
+    input { min-height: 48px; }
+    .ver { height: 44px; top: 2px; right: 2px; }
+    main .btn { min-height: 48px; margin-top: 16px; }
+    .otra { margin-top: 14px !important; }
+  }
+</style>
+</head>
+<body>
+<header class="lado">
+  <img class="plano" src="../plano.svg" alt="" width="4772" height="3307">
+  <a class="brand" href="../index.html"><img src="../icono-96.webp" alt="" width="34" height="34">ZaidMove</a>
+  <div>
+    <h1>Panel<br>privado.</h1>
+    <p>Para ayuntamientos y empresas de autobús.</p>
+  </div>
+</header>
+
+<main>
+  <noscript><p class="aparte">Para entrar hace falta activar JavaScript en el navegador.</p></noscript>
+
+  <div class="espera" role="status"><p>Abriendo el panel…</p><div class="via" aria-hidden="true"></div></div>
+
+  <form id="entrar" novalidate>
+    <h2 tabindex="-1">Entra.</h2>
+    <label for="usuario">Correo</label>
+    <input id="usuario" name="username" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
+    <label for="clave">Contraseña</label>
+    <div class="campo con-ver">
+      <input id="clave" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required>
+      <button type="button" class="ver" aria-label="Ver la contraseña">Ver</button>
+    </div>
+    <label class="marca"><input type="checkbox" id="seguir">Seguir dentro en este aparato</label>
+    <p class="fallo" id="fallo" role="alert" hidden></p>
+    <button class="btn btn-primary" type="submit">Entrar</button>
+    <p class="otra">¿Primera vez o se te ha olvidado? <button type="button" class="enlace" id="olvido">Pon tu contraseña</button></p>
+    <p class="otra">¿No tienes acceso? <button type="button" class="enlace" id="a-pedir">Pídelo</button></p>
+  </form>
+
+  <form id="peticion" novalidate hidden>
+    <h2 tabindex="-1">Pide acceso.</h2>
+    <p>Cuando veamos que eres tú, te mandamos un enlace para poner tu contraseña.</p>
+    <label for="nombre">Tu nombre</label>
+    <input id="nombre" name="name" type="text" autocomplete="name" maxlength="80" enterkeyhint="next" required>
+    <label for="entidad">Ayuntamiento o empresa</label>
+    <input id="entidad" name="organization" type="text" autocomplete="organization" maxlength="120" enterkeyhint="next" required>
+    <label for="correo">Tu correo oficial</label>
+    <input id="correo" name="email" type="text" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" enterkeyhint="done" required>
+    <p class="fallo" id="falta" role="alert" hidden></p>
+    <a class="btn btn-primary" id="mandar" href="mailto:zaidsmart.dev@gmail.com">Pedir acceso</a>
+    <div id="despues" tabindex="-1" role="status" hidden>
+      <p class="nota">Último paso: manda el correo que se te ha abierto, desde <b></b>. Así sabemos que eres tú. ¿No se ha abierto?</p>
+      <div class="actions">
+        <a class="btn btn-primary" id="gmail" href="https://mail.google.com/mail/?view=cm&amp;to=zaidsmart.dev@gmail.com" target="_blank" rel="noopener">Abrir en Gmail</a>
+        <button class="btn btn-ghost" id="copiar" type="button" aria-live="polite">Copiar mensaje</button>
+      </div>
+    </div>
+    <p class="otra"><button type="button" class="enlace" id="a-entrar">Ya tengo acceso</button></p>
+    <p class="nota">Guardamos tu nombre, tu correo y cuándo entras. Nada más, y solo para esto.</p>
+  </form>
+
+  <form id="nueva" novalidate hidden>
+    <h2 tabindex="-1">Pon tu contraseña.</h2>
+    <p id="de-quien"></p>
+    <input id="suyo" class="sr-only" name="username" type="text" autocomplete="username" tabindex="-1" aria-hidden="true" readonly>
+    <label for="clave-nueva">Contraseña nueva, de 10 letras o más</label>
+    <div class="campo con-ver">
+      <input id="clave-nueva" name="new-password" type="password" autocomplete="new-password" minlength="10" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" required>
+      <button type="button" class="ver" aria-label="Ver la contraseña">Ver</button>
+    </div>
+    <p class="fallo" id="mal-nueva" role="alert" hidden></p>
+    <button class="btn btn-primary" type="submit">Guardar y entrar</button>
+  </form>
+</main>
+</body>
+</html>

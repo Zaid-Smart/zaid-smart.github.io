@@ -1,0 +1,210 @@
+/* =====================================================================
+   ZaidSmart · estilos comunes de TODAS las páginas (portada, ZaidMove, las que vengan)
+   Cada página lo carga con <link rel="stylesheet" href="…/assets/base.css"> ANTES de su
+   propio <style>, y solo añade lo suyo. Si cambias aquí un color, un botón o el menú,
+   cambia en todas las páginas a la vez.
+
+   Dos ambientes:
+   · de noche (el de ZaidSmart): es el normal, no hay que poner nada.
+   · de día  (el de ZaidMove):   <html lang="es" class="dia">
+   Parámetro del móvil con la app:  --pw (ancho, 262px)
+
+   Reglas de diseño (para que no parezca una plantilla):
+   · Colores planos, a sangre: nada de degradados, brillos ni cajas dentro de cajas.
+   · Nada de antetítulos en mayúsculas ni palabras con degradado.
+   Reglas para que siga siendo rápida y cómoda en el móvil (ver README):
+   · Los efectos de «ratón encima» van SIEMPRE dentro de  @media (hover: hover)
+   · Nada de animar  box-shadow  ni  filter : solo  transform  y  opacity.
+   · Las letras están en  assets/fonts/  (no se pide nada a Google). Cada página usa solo las suyas.
+   ===================================================================== */
+
+  /* ZaidSmart: Archivo (la ancha para titulares, la normal para leer). ZaidMove: Sofia Sans, hecha para la ciudad de Sofía y su señalización.
+     Solo letras latinas. Licencias en fonts/LICENCIAS-TIPOGRAFIAS.txt */
+  @font-face { font-family: "Archivo Ancha"; src: url(fonts/archivo-ancha-850.woff2) format("woff2"); font-weight: 850; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Archivo"; src: url(fonts/archivo-400-700.woff2) format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Sofia Sans"; src: url(fonts/sofia-400-900.woff2) format("woff2"); font-weight: 400 900; font-style: normal; font-display: swap; }
+
+  :root {
+    color-scheme: dark;
+    --bg: #07070c;
+    --card: #13131c;
+    --line: #24242f;
+    --line2: #3a3a4c;
+    --text: #f6f6f9;
+    --muted: #a5a5b8;
+    --menta: #22e3a0;
+    --violeta: #8a3ffc;
+    --lila: #b48cff;
+    --ambar: #ffb547;
+    --tinta: #0e1b26;                /* azul noche del icono de ZaidMove */
+    --accion: var(--menta);          /* botón principal */
+    --accion-t: #04140d;
+    --foco: var(--menta);
+    --display: "Archivo Ancha", "Arial Black", system-ui, sans-serif;
+    --peso: 850;
+    --body: "Archivo", system-ui, sans-serif;
+    --junto: -.035em;                /* espacio entre letras de los titulares */
+    --gutter: clamp(20px, 5vw, 96px);
+    --ancho: 1560px;                 /* ancho máximo del contenido */
+    --r: 24px;
+  }
+  .dia {
+    color-scheme: light;
+    --bg: #f4f1ea;
+    --card: #fffdf8;
+    --line: #e1dccf;
+    --line2: #c6bfad;
+    --text: #0e1b26;
+    --muted: #4f5d68;
+    --mar: #35e0a5;
+    --accion: #0e1b26;
+    --accion-t: #fff;
+    --foco: #0a6b4b;
+    --display: "Sofia Sans", system-ui, sans-serif;
+    --peso: 900;
+    --body: "Sofia Sans", system-ui, sans-serif;
+    --junto: -.025em;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); }
+  /* «hidden» para Safari antiguo (<16), que no entiende «clip»; los navegadores nuevos usan «clip» y no rompen el menú fijo */
+  html, body { overflow-x: hidden; overflow-x: clip; }
+  body { background: var(--bg); color: var(--text); font: 400 17.5px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+  .dia body { font-size: 18.5px; line-height: 1.45; }
+  img, svg, video { display: block; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  h1, h2, h3 { font-family: var(--display); font-weight: var(--peso); letter-spacing: var(--junto); text-wrap: balance; }
+  h1 { font-size: clamp(50px, 7.4vw, 136px); line-height: .92; }
+  h2 { font-size: clamp(38px, 5.2vw, 92px); line-height: .95; }
+  /* lo marcado como «hidden» no se ve NUNCA, aunque otra regla le ponga display (así una pestaña cerrada no deja su panel a la vista) */
+  [hidden] { display: none !important; }
+  /* táctil: sin el zoom por doble toque (los botones responden al instante) y con un resalte suave del color de la marca */
+  a, button, input, textarea, label, summary { touch-action: manipulation; }
+  a, button { -webkit-tap-highlight-color: rgba(34, 227, 160, .18); }
+  :focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; border-radius: 6px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .nw { white-space: nowrap; }
+  /* salto al contenido: solo sale al usar el teclado */
+  .saltar { position: fixed; z-index: 60; top: 10px; left: 10px; padding: 12px 18px; border-radius: 12px; background: var(--accion); color: var(--accion-t); font-weight: 700; text-decoration: none; transform: translateY(-200%); }
+  .saltar:focus { transform: none; }
+  .wrap { width: min(var(--ancho), 100% - 2 * var(--gutter)); margin-inline: auto; }
+  section { scroll-margin-top: 68px; }
+  .section { padding: clamp(68px, 9vw, 148px) 0; }
+  .lead { margin-top: 18px; max-width: 40ch; font-size: clamp(18px, 1.5vw, 23px); line-height: 1.45; color: var(--muted); }
+
+  /* ---------- menú ---------- */
+  .nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    min-height: 68px;
+    padding: 10px max(var(--gutter), calc((100% - var(--ancho)) / 2));   /* el logo y el menú, en línea con el contenido */
+    transition: background .25s;
+  }
+  .nav.solid { background: var(--bg); box-shadow: 0 1px 0 var(--line); }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; font: var(--peso) 21px/1 var(--display); letter-spacing: -.02em; text-decoration: none; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; }
+  /* página de un proyecto con marca propia: su logo y nombre, y «por ZaidSmart» (solo la marca en pantallas pequeñas) */
+  .nav-id { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .por { display: inline-flex; align-items: center; gap: 8px; padding-inline: 8px; font: 600 14.5px/1 var(--body); color: inherit; text-decoration: none; }
+  .por::before { content: ""; width: 1.5px; height: 18px; margin-right: 4px; background: currentColor; opacity: .3; }
+  .por img { width: 22px; height: 22px; border-radius: 6px; }
+  .por span { display: none; }
+  @media (min-width: 1040px) { .por span { display: inline; } }
+  .nav-links { flex: none; display: flex; align-items: center; gap: 28px; list-style: none; }
+  .nav-links a { font-weight: 600; font-size: 16px; color: inherit; text-decoration: none; }
+  .nav-links a:not(.nav-cta) { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; padding-block: 4px; transition: background-size .25s; }
+  @media (hover: hover) { .nav-links a:not(.nav-cta):hover { background-size: 100% 2px; } }
+  .nav-links .nav-cta { padding: 13px 20px; border-radius: 12px; background: var(--text); color: var(--bg); font-weight: 700; line-height: 1; transition: transform .2s; }
+  @media (hover: hover) { .nav-links .nav-cta:hover { transform: translateY(-2px); } }
+
+  /* ---------- botones ---------- */
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px;
+    padding: 12px 26px; border-radius: 14px; border: 0; cursor: pointer;
+    font: 700 17.5px/1.15 var(--body); text-align: center; text-decoration: none;
+    transition: transform .2s cubic-bezier(.2, .8, .2, 1);
+  }
+  @media (hover: hover) { .btn:hover { transform: translateY(-3px); } }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--accion); color: var(--accion-t); }
+  .btn-ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 2px currentColor; }
+  .btn .arrow { transition: transform .2s; }
+  @media (hover: hover) { .btn:hover .arrow { transform: translateX(4px); } }
+
+  /* interruptor (claro/oscuro, tipo de día, con qué se compara…) */
+  .seg { display: inline-flex; gap: 4px; padding: 5px; border-radius: 15px; background: rgba(127, 127, 140, .18); }
+  .seg button { min-height: 44px; padding: 8px 18px; border: 0; border-radius: 10px; background: none; cursor: pointer; font: 700 16px/1.15 var(--body); color: inherit; transition: background .2s, color .2s; }
+  .seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+
+  /* el correo a la vista (se copia con un toque) */
+  .correo { display: inline-block; max-width: 100%; font: 700 clamp(18px, 2.3vw, 34px)/1.15 var(--body); letter-spacing: -.01em; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+
+  /* ---------- móvil con la app real ---------- */
+  .visual { display: grid; place-items: center; }
+  .phone {
+    /* esquinas poco redondeadas a propósito: así no tapan la hora, el wifi ni la batería de la captura */
+    --marco: 10px;
+    position: relative; width: var(--pw, 262px); aspect-ratio: 9 / 20; border-radius: 20px;
+    background: #000; overflow: hidden;
+    box-shadow: 0 0 0 var(--marco) #06080c, 0 0 0 calc(var(--marco) + 1.5px) #3b4552, 0 34px 60px rgba(0, 0, 0, .34);
+  }
+  .phone::after { content: ""; position: absolute; z-index: 5; top: 10px; left: 50%; translate: -50%; width: 10px; height: 10px; border-radius: 50%; background: #05050a; }
+  .phone > img, .phone > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* el marco del teléfono se dibuja 11,5 px por fuera: con 42 px de hueco quedan ~30 px de aire de verdad bajo él */
+  .demo { display: flex; flex-direction: column; align-items: center; gap: 42px; }
+  .slide { position: absolute; inset: 0; isolation: isolate; opacity: 0; transition: opacity .35s; pointer-events: none; }
+  .slide.on { opacity: 1; }
+  .slide img, .slide video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .fr { opacity: 0; transition: opacity .45s linear; }
+  .fr.on { opacity: 1; }
+  .dnav { display: flex; justify-content: center; gap: 4px; padding: 5px; border-radius: 15px; background: rgba(127, 127, 140, .2); }
+  .dnav button { min-height: 44px; border: 0; cursor: pointer; background: transparent; color: inherit; padding: 8px 14px; border-radius: 10px; text-align: center; font: 700 15.5px/1.1 var(--body); transition: background .2s, color .2s; }
+  .dnav button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+  .dnota { min-height: 1.4em; text-align: center; font-size: 15px; line-height: 1.4; }
+  .dnav + .dnota { margin-top: -28px; }   /* con botones encima, la nota queda cerca de ellos */
+
+  /* ---------- pie ---------- */
+  footer { padding: 40px 0 48px; }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 14px 32px; flex-wrap: wrap; font-size: 15.5px; color: var(--muted); }
+  .foot .brand { color: var(--text); font-size: 19px; }
+  .foot .brand img { width: 28px; height: 28px; border-radius: 8px; }
+  .foot a:not(.brand) { text-underline-offset: 3px; }
+
+  /* ---------- de una página a otra: el cambio se ve suave (los navegadores que no lo entienden cambian de golpe, como siempre) ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    ::view-transition-group(*) { animation-duration: .38s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+  }
+
+  @media (max-width: 760px) {
+    :root { --r: 20px; }
+    .nav { min-height: 60px; padding-block: 8px; }
+    .nav-links { gap: 16px; }
+    .brand { font-size: 20px; gap: 9px; }
+    .brand img { width: 32px; height: 32px; }
+    section { scroll-margin-top: 60px; }
+    .section { padding: 64px 0; }
+    .actions { margin-top: 24px; }
+  }
+  @media (max-width: 380px) {
+    .brand { gap: 8px; font-size: 18px; }
+    .brand img { width: 28px; height: 28px; }
+    .nav-links .nav-cta { padding: 13px 14px; font-size: 15px; }
+  }
+
+  /* ---------- pantalla táctil: zonas de toque de unos 44 px (lo que recomiendan Apple y Google) ---------- */
+  @media (pointer: coarse) {
+    .nav .brand { padding-block: 7px; margin-block: -7px; }
+    .nav .por { padding-block: 12px; margin-block: -12px; }
+    .nav-links .nav-cta { min-height: 44px; display: inline-flex; align-items: center; }
+    .nav-links a:not(.nav-cta) { display: inline-block; min-width: 44px; text-align: center; padding-block: 11px; margin-block: -7px; }
+    .foot .brand { padding-block: 9px; margin-block: -9px; }
+    .foot a:not(.brand) { display: inline-block; padding-block: 11px; margin-block: -11px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }

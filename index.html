@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZaidSmart · Ideas inteligentes. Soluciones reales.</title>
+<meta name="description" content="ZaidSmart es un estudio independiente que crea apps y webs útiles para el día a día.">
+<meta name="theme-color" content="#07070c">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://zaid-smart.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ZaidSmart">
+<meta property="og:locale" content="es_ES">
+<meta property="og:url" content="https://zaid-smart.github.io/">
+<meta property="og:title" content="ZaidSmart">
+<meta property="og:description" content="Ideas inteligentes. Soluciones reales.">
+<meta property="og:image" content="https://zaid-smart.github.io/assets/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ZaidSmart: hacemos apps que sirven de verdad. Una cinta de tres colores en forma de Z detrás de un teléfono con ZaidMove">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/logo-96.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/archivo-ancha-850.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/archivo-400-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/base.css">
+<script>document.documentElement.classList.add("js")</script>
+<style>
+  /* ZaidSmart: una cinta de tres franjas (Apps, Webs, IA) doblada en forma de Z, como el logo. Colores planos sobre negro */
+  .c-a { --c: #22e3a0; --d: #0f9d6b; --t: #07140f; }
+  .c-w { --c: #8a3ffc; --d: #5a1fbd; --t: #fff; }
+  .c-ia { --c: #ffb547; --d: #cf8410; --t: #1c1202; }
+
+  /* ---------- portada ---------- */
+  .hero { --em: min(5.9vw, 12.4svh, 120px); position: relative; isolation: isolate; overflow: hidden; }
+  .zeta { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+  .z-f { fill: var(--c); } .z-d { fill: var(--d); }
+  .hero-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 40px; min-height: min(100svh, 1180px); padding: 84px 0 40px; }
+  .hero h1 { font-size: var(--em); line-height: .98; }
+  .hero h1 > span { display: block; }
+  .hero h1 i { display: inline-block; font-style: normal; }
+  /* la palabra va dentro de su franja: cuando la franja engorda, la palabra aparece */
+  .slot { position: relative; height: 1.36em; margin: .1em 0 .1em; }
+  .word { position: absolute; left: 0; top: 0; height: 1.06em; overflow: hidden; color: var(--t); white-space: nowrap; padding-right: .06em; }
+  .word b { display: flex; align-items: center; height: 1.06em; font-weight: inherit; }
+  .js .word b { position: relative; top: 50%; transform: translateY(-50%); }
+  .word:not(.c-a) { opacity: 0; }
+  .js .word.c-a b { top: 45.5%; }                               /* «apps» no tiene letras altas: se sube un pelo para que la p no roce el borde */
+  html:not(.js) .slot { background: #22e3a0; box-shadow: 0 0 0 100vmax #22e3a0; clip-path: inset(0 -100vmax .3em); }
+  .intro { max-width: 34ch; margin-top: calc(var(--em) * .26); font-size: clamp(18px, 1.35vw, 23px); line-height: 1.42; color: #d6d6e0; text-wrap: pretty; }
+  .hero .actions { margin-top: calc(var(--em) * .28); }
+  .hero-visual { --pw: clamp(200px, calc((100svh - 230px) * .45), 312px); display: grid; grid-template-columns: auto clamp(134px, 9vw, 168px); align-items: center; gap: clamp(26px, 2vw, 36px); }
+  .hv-tel { display: block; border-radius: 20px; text-decoration: none; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+  @media (hover: hover) { .hv-tel:hover { transform: translateY(-8px); } }
+  .hv-tel .phone { box-shadow: 0 0 0 var(--marco) #06080c, 0 0 0 calc(var(--marco) + 1.5px) #4b4b5c, 0 34px 60px rgba(0, 0, 0, .5); }
+  .hv-pie { align-self: end; margin-bottom: var(--sube, 0); display: grid; gap: 8px; font-size: 14.5px; line-height: 1.4; color: var(--muted); }
+  .chip { color: var(--text); font: 700 17.5px/1.25 var(--body); text-decoration: none; }
+  .chip span { display: block; }
+  .chip .arrow { display: inline-block; transition: transform .2s; }
+  @media (hover: hover) { .chip:hover .arrow { transform: translateX(5px); } }
+
+  /* ---------- qué hacemos: las tres franjas, a lo grande. La que miras engorda, como en la portada ---------- */
+  #lineas { padding: clamp(64px, 7vw, 120px) 0 0; }
+  .lines { list-style: none; display: flex; flex-direction: column; height: clamp(480px, 60svh, 700px); margin-top: clamp(32px, 3.6vw, 60px); }
+  .lines li { position: relative; flex: 1 1 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 410px); align-items: center; gap: 12px 40px; min-height: 128px; padding: 0 max(var(--gutter), calc((100vw - var(--ancho)) / 2)); background: var(--c); color: var(--t); transition: flex-grow .42s cubic-bezier(.2, .8, .2, 1); }
+  .lines h3 { font-size: clamp(42px, 4.9vw, 94px); line-height: .95; }
+  .lines p { font-size: clamp(17px, 1.3vw, 21px); font-weight: 500; line-height: 1.34; text-wrap: pretty; }
+  .l-go, .l-soon { display: inline-block; margin-top: 8px; font-weight: 700; font-size: 17.5px; line-height: 1.3; }
+  .l-go { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .l-go::after { content: ""; position: absolute; inset: 0; }       /* se puede tocar la franja entera */
+  .l-soon { opacity: .75; }
+  @media (hover: hover) and (min-width: 1001px) {
+    .lines:hover li { flex-grow: .74; } .lines li:hover { flex-grow: 1.52; }
+    .lines h3 { transition: transform .42s cubic-bezier(.2, .8, .2, 1); } .lines li:hover h3 { transform: translateX(.14em); }
+  }
+
+  /* ---------- proyectos: pestañas de carpeta y, debajo, el proyecto a todo color ---------- */
+  #proyectos { padding: clamp(72px, 8vw, 136px) 0 0; }
+  .filtro { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+  .filtro .opt small { margin-left: 7px; font: 700 13px/1 var(--body); opacity: .65; }
+  .tabs-scroll { margin-top: clamp(28px, 3.2vw, 54px); padding-inline: max(var(--gutter), calc((100% - var(--ancho)) / 2)); overflow-x: auto; scrollbar-width: none; }
+  .tabs-scroll::-webkit-scrollbar { display: none; }
+  .tabs { display: flex; gap: 8px; width: max-content; }
+  .tab { min-height: 64px; padding: 12px clamp(20px, 2vw, 34px); border: 0; border-radius: 18px 18px 0 0; background: #1a1a24; color: var(--text); font: 700 18.5px/1.1 var(--body); white-space: nowrap; cursor: pointer; transition: background .2s, color .2s; }
+  @media (hover: hover) { .tab:hover { background: #262633; } }
+  .tab[aria-selected="true"] { background: var(--pc); color: var(--pt); }
+  .tab:focus-visible { outline-offset: -4px; }
+  .panel { position: relative; isolation: isolate; overflow: hidden; background: var(--pc); color: var(--pt); --foco: var(--pt); }
+  .panel.in .p-in > * { animation: rise .42s cubic-bezier(.2, .7, .2, 1); }
+  .panel:focus-visible { outline-offset: -6px; }
+  @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+  .p-fondo { position: absolute; z-index: -1; left: 0; top: 0; width: 100%; min-width: 1500px; height: auto; transform: translateY(-14%); }
+  .p-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 48px clamp(40px, 8vw, 160px); min-height: 640px; padding: clamp(48px, 5vw, 92px) 0; }
+  .p-meta { font-size: 17px; font-weight: 700; }
+  .p-title { margin-top: 8px; font-size: clamp(46px, 6.4vw, 122px); line-height: .92; }
+  .p-lead { margin-top: 20px; max-width: 40ch; font-size: clamp(18px, 1.35vw, 22px); font-weight: 500; line-height: 1.42; text-wrap: pretty; }
+  .p-actions { margin-top: 26px; }
+  .panel .btn-primary { background: var(--pt); color: var(--pc); }
+  .panel.con-fondo .btn-primary { background: #0e1b26; color: #fff; }
+  .hint { margin-top: 34px; font-size: 16px; font-weight: 500; }
+  .feats { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 660px; margin-top: 30px; }
+  .hint + .feats { margin-top: 12px; }
+  .feat { display: flex; align-items: flex-start; gap: 13px; width: 100%; height: 100%; padding: 14px 16px; border: 0; border-radius: 15px; background: rgba(14, 27, 38, .09); color: inherit; text-align: left; font: inherit; transition: background .2s, color .2s; }
+  .con-fondo .feat { background: #30cd95; }                      /* lisas: el mapa no se transparenta por detrás de las letras */
+  button.feat { cursor: pointer; }
+  @media (hover: hover) { button.feat:hover { background: rgba(14, 27, 38, .17); } .con-fondo button.feat:not([aria-pressed="true"]):hover { background: #29b986; } }
+  button.feat[aria-pressed="true"] { background: #0e1b26; color: #fff; }
+  .fi svg { width: 27px; height: 27px; fill: currentColor; }
+  .bu { flex: none; width: 9px; height: 9px; margin-top: 8px; border-radius: 50%; background: currentColor; }
+  .ft { display: block; font: 700 18px/1.25 var(--body); }
+  .fd { display: block; margin-top: 3px; font-size: 15.5px; line-height: 1.38; }
+  .feat-desc { display: none; }
+  .stack { margin-top: 24px; font-size: 15.5px; font-weight: 500; }
+  .p-link { display: inline-block; margin-top: 16px; font-weight: 700; color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .panel .demo { --pw: 296px; }
+  .panel .dnota span { display: inline-block; padding: 5px 12px; border-radius: 9px; background: var(--pc); }
+  /* datos medidos de verdad en el aparato de quien mira */
+  .medidor { display: flex; flex-wrap: wrap; gap: 14px 46px; margin-top: 34px; }
+  .medidor div { min-width: 0; }
+  .medidor b { display: block; font: var(--peso) clamp(38px, 4vw, 74px)/1 var(--display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .medidor span { font-size: 16.5px; font-weight: 500; }
+  .browser { width: clamp(320px, 40vw, 720px); border-radius: 16px; background: #07070c; overflow: hidden; box-shadow: 0 34px 60px rgba(0, 0, 0, .35); }
+  .b-bar { padding: 11px 16px; background: #1a1a24; color: #d6d6e0; font-size: 14.5px; font-weight: 600; line-height: 1.2; }
+  .b-view { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
+  .b-view img { width: 100%; height: auto; animation: pagina 34s ease-in-out infinite alternate; }
+  @keyframes pagina { 0%, 6% { transform: none; } 94%, 100% { transform: translateY(calc(-100% + var(--alto, 420px))); } }
+  .b-nota { margin-top: 16px; text-align: center; font-size: 15px; }
+  /* próximamente: una parada sin nombre todavía, en la línea que sigue */
+  .soon { position: relative; display: grid; place-items: center; width: clamp(220px, 23vw, 400px); aspect-ratio: 1; border-radius: 50%; background: var(--pc); box-shadow: inset 0 0 0 clamp(26px, 2.7vw, 48px) var(--pt), 0 0 0 clamp(10px, 1vw, 18px) var(--pc); font: var(--peso) clamp(96px, 10vw, 180px)/1 var(--display); }
+  .soon::before { content: ""; position: absolute; z-index: -1; left: 50%; top: -100vh; width: clamp(26px, 2.7vw, 48px); height: 300vh; background: var(--pt); transform: translateX(-50%); }
+
+  /* ---------- contacto: a todo color ---------- */
+  #contacto { margin-top: clamp(26px, 2.6vw, 50px); background: #22e3a0; color: #07140f; --text: #07140f; --accion: #07140f; --accion-t: #fff; --foco: #07140f; }
+  .co-in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: start; gap: 36px clamp(36px, 6vw, 120px); }
+  #contacto h2 { font-size: clamp(46px, 6.6vw, 126px); line-height: .92; }
+  .co-iz p { margin-top: 24px; max-width: 28ch; font-size: clamp(18px, 1.4vw, 23px); font-weight: 500; line-height: 1.4; }
+  .co-iz .gh { display: inline-block; margin-top: 18px; font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt { min-height: 50px; padding: 10px clamp(15px, 1vw, 19px); border: 0; border-radius: 13px; background: none; box-shadow: inset 0 0 0 2px currentColor; cursor: pointer; font: 700 17px/1.15 var(--body); color: inherit; transition: background .2s, color .2s; }
+  .opt[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+  #contacto .opt[aria-pressed="true"] { color: #22e3a0; }
+  @media (hover: hover) { .opt:not([aria-pressed="true"]):hover { background: rgba(7, 20, 15, .1); } .filtro .opt:not([aria-pressed="true"]):hover { background: rgba(255, 255, 255, .1); } }
+  .brief textarea { display: block; width: 100%; min-height: 128px; margin-top: 12px; padding: 16px 18px; resize: vertical; border: 0; border-radius: 15px; background: #fff; color: #07140f; font: 500 18px/1.45 var(--body); }
+  .brief textarea::placeholder { color: #55625c; opacity: 1; }
+  .brief .actions { margin-top: 14px; }
+  .brief .correo { margin-top: 26px; }
+  .brief .nota { margin-top: 10px; max-width: 46ch; font-size: 16px; line-height: 1.42; font-weight: 500; }
+  .brief .nota a { font-weight: 700; text-underline-offset: 3px; }
+
+  /* ===================== pantallas medianas y móvil ===================== */
+  @media (max-width: 1000px) {
+    .hero { --em: clamp(40px, 13.7vw, 104px); }
+    .hero-in { display: block; min-height: 0; padding: 84px 0 0; }
+    .hero-text { position: relative; }
+    .intro { margin-top: 18px; max-width: 32ch; }
+    .hero .actions { margin-top: 22px; }
+    .hero-visual { --pw: min(56vw, 290px); display: block; padding: 58px 0 6px; }
+    .hv-tel { width: var(--pw); margin-inline: auto; }
+    .hv-pie { justify-items: center; justify-content: center; gap: 4px; margin: calc(var(--em) * 1.36 + 68px) auto 0; text-align: center; }
+    .lines { height: auto; }
+    .lines li { flex: none; min-height: 0; grid-template-columns: minmax(0, 1fr); align-content: center; padding-block: 30px 28px; }
+    .lines h3 { font-size: clamp(38px, 10.6vw, 78px); }
+    .p-in { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 40px 0 48px; }
+    .visual { justify-self: center; }
+    /* si las funciones manejan el teléfono, van como botones encima de él y su explicación debajo: se toca y se ve el resultado */
+    .inter .p-in { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+    .inter .p-tx { display: contents; }
+    .inter .hint { order: 1; margin-top: 30px; text-align: center; }
+    .inter .feats { order: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 560px; margin: 12px auto 0; }
+    .inter .feat { flex-direction: column; align-items: center; gap: 6px; padding: 11px 3px 10px; text-align: center; }
+    .inter .fd { display: none; }
+    .inter .ft { font-size: 14.5px; line-height: 1.12; }
+    .inter .feat-desc { order: 1; display: block; min-height: 2.8em; margin: 14px auto 0; max-width: 36ch; text-align: center; font-size: 17px; font-weight: 500; line-height: 1.4; }
+    .inter .demo { order: 2; margin: 24px auto 0; }
+    .inter .stack, .inter .p-link { order: 3; text-align: center; }
+    .inter .p-link { align-self: center; }
+    .con-fondo, .tab[aria-selected="true"] { background: var(--mar-p, var(--pc)); }
+    .panel .dnota span { padding: 0; background: none; }
+    .p-title { font-size: clamp(32px, 10vw, 84px); }
+    .p-fondo { display: none; }
+    .browser { width: min(100%, 620px); }
+    .soon { margin: 20px auto 10px; }
+    .soon::before { left: -50vw; top: 50%; width: 200vw; height: 30px; transform: translateY(-50%); }
+    .co-in { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 760px) {
+    .nav-links li:nth-child(-n+2) { display: none; }          /* en el móvil quedan ZaidMove y Contacto */
+    #lineas { padding-top: 60px; }
+    #proyectos { padding-top: 68px; }
+    .tabs { gap: 6px; }
+    .tab { min-height: 56px; padding: 10px 15px; border-radius: 15px 15px 0 0; font-size: 16.5px; }
+    .feats { grid-template-columns: minmax(0, 1fr); }
+    .panel .demo { --pw: min(64vw, 262px); }
+    .medidor { margin-top: 26px; gap: 12px 28px; } .medidor b { font-size: clamp(30px, 9vw, 44px); }
+    .co-iz p { margin-top: 14px; }
+    .co-iz .gh { margin-top: 10px; }
+    .hero .actions .btn { flex: 1 1 auto; padding-inline: 14px; }
+  }
+  @media (max-width: 520px) { .opts { display: grid; grid-template-columns: 1fr 1fr; } .opt { padding: 8px; font-size: 16px; } .brief .actions .btn { flex: 1 1 auto; padding-inline: 12px; } }
+  @media (max-width: 460px) { .nav-links li:nth-child(3) { display: none; } }
+  @media (max-width: 400px) { .tab { padding: 10px 12px; font-size: 15.5px; } .p-actions .btn { padding-inline: 17px; gap: 9px; white-space: nowrap; } }
+  /* móvil poco alto (iPhone SE, móviles en horizontal): el teléfono de la demo se encoge para verse entero, sin quedar tapado por el menú */
+  @media (max-width: 1000px) and (max-height: 720px) { .panel .demo { --pw: clamp(196px, calc((100svh - 190px) * .45), 262px); } }
+  @media (pointer: coarse) { .l-go { margin-top: 1px; padding-block: 11px; } .p-link, .co-iz .gh { padding-block: 9px; } .chip { min-height: 44px; display: inline-grid; align-content: center; } }
+</style>
+</head>
+<body>
+<a class="saltar" href="#lineas">Ir al contenido</a>
+
+<!-- Iconos de las funciones: los de la app (los mismos del código de ZaidMove). Se usan con <svg><use href="#i-…"/></svg> -->
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="i-bus" viewBox="0 0 24 24"><path d="M12,2c-4.42,0 -8,0.5 -8,4v10c0,0.88 0.39,1.67 1,2.22L5,20c0,0.55 0.45,1 1,1h1c0.55,0 1,-0.45 1,-1v-1h8v1c0,0.55 0.45,1 1,1h1c0.55,0 1,-0.45 1,-1v-1.78c0.61,-0.55 1,-1.34 1,-2.22L20,6c0,-3.5 -3.58,-4 -8,-4zM17.66,4.99L6.34,4.99C6.89,4.46 8.31,4 12,4s5.11,0.46 5.66,0.99zM18,6.99L18,10L6,10L6,6.99h12zM17.66,16.73l-0.29,0.27L6.63,17l-0.29,-0.27C6.21,16.62 6,16.37 6,16v-4h12v4c0,0.37 -0.21,0.62 -0.34,0.73z"/><circle cx="8.5" cy="14.5" r="1.5"/><circle cx="15.5" cy="14.5" r="1.5"/></symbol>
+  <symbol id="i-andar" viewBox="0 0 24 24"><path d="M13.5,5.5c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM9.8,8.9L7,23h2.1l1.8,-8 2.1,2v6h2v-7.5l-2.1,-2 0.6,-3C14.8,12 16.8,13 19,13v-2c-1.9,0 -3.5,-1 -4.3,-2.4l-1,-1.6c-0.56,-0.89 -1.68,-1.25 -2.65,-0.84L6,8.3V13h2V9.6l1.8,-0.7"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><path d="M11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12S17.52,2 11.99,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8zM12.5,7L11,7v6l5.25,3.15 0.75,-1.23 -4.5,-2.67z"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M20.5,3l-0.16,0.03L15,5.1 9,3 3.36,4.9c-0.21,0.07 -0.36,0.25 -0.36,0.48L3,20.5c0,0.28 0.22,0.5 0.5,0.5l0.16,-0.03L9,18.9l6,2.1 5.64,-1.9c0.21,-0.07 0.36,-0.25 0.36,-0.48L21,3.5c0,-0.28 -0.22,-0.5 -0.5,-0.5zM10,5.47l4,1.4v11.66l-4,-1.4L10,5.47zM5,6.46l3,-1.01v11.7l-3,1.16L5,6.46zM19,17.54l-3,1.01L16,6.86l3,-1.16v11.84z"/></symbol>
+</svg>
+
+<nav class="nav" id="nav" aria-label="Menú">
+  <a href="#top" class="brand"><img src="assets/logo-96.png" alt="" width="34" height="34">ZaidSmart</a>
+  <ul class="nav-links">
+    <li><a href="#lineas">Qué hacemos</a></li>
+    <li><a href="#proyectos">Proyectos</a></li>
+    <li><a href="zaidmove/index.html">ZaidMove</a></li>
+    <li><a href="#contacto" class="nav-cta">Contacto</a></li>
+  </ul>
+</nav>
+
+<header class="hero" id="top">
+  <svg class="zeta" aria-hidden="true">
+    <path class="z-f c-a"/><path class="z-f c-w"/><path class="z-f c-ia"/>
+    <path class="z-d c-a"/><path class="z-d c-w"/><path class="z-d c-ia"/>
+  </svg>
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <h1 aria-label="ZaidSmart: hacemos apps, webs y asistentes que sirven de verdad">
+        <span aria-hidden="true"><i>Hacemos</i></span>
+        <span class="slot" id="word" aria-hidden="true"><span class="word c-a"><b>apps</b></span><span class="word c-w"><b>webs</b></span><span class="word c-ia"><b>asistentes</b></span></span>
+        <span aria-hidden="true"><i>que sirven</i><br><i>de verdad.</i></span>
+      </h1>
+      <p class="intro">Estudio independiente. Convertimos ideas en herramientas para el día a día.</p>
+      <div class="actions">
+        <a href="#proyectos" class="btn btn-primary">Ver proyectos</a>
+        <a href="#contacto" class="btn btn-ghost">Escríbenos</a>
+      </div>
+    </div>
+    <div class="hero-visual" id="hero-visual">
+      <a class="hv-tel" id="hv-tel" href="zaidmove/index.html" tabindex="-1" aria-hidden="true"><div class="phone"><video muted loop playsinline preload="none" poster="capturas/zaidmove/bus-poster.webp" data-fin="15.3" data-src="capturas/zaidmove/bus.mp4" style="background:url(capturas/zaidmove/bus-poster.webp) 0 0/100% 100%" tabindex="-1"></video></div></a>
+      <div class="hv-pie">
+        <a class="chip" id="chip" href="zaidmove/index.html">ZaidMove <span>En desarrollo →</span></a>
+        <p class="hv-nota">Grabación de la app. El bus es simulado.</p>
+      </div>
+    </div>
+  </div>
+</header>
+<script>
+/* La cinta de la portada: tres franjas (Apps, Webs, IA) dobladas en forma de Z. La franja de la palabra que toca engorda y las otras dos adelgazan.
+   Se dibuja aquí mismo, antes de la primera imagen, para que no dé saltos. En pantallas grandes la Z pasa por detrás del teléfono;
+   en el móvil, la franja de arriba cruza la pantalla y la diagonal vuelve a entrar detrás del teléfono. */
+(() => {
+  const $ = s => document.querySelector(s), hero = $("#top"), slot = $("#top .slot"), tel = $("#top .phone"), pie = $("#top .hero-text");
+  const P = [...slot.querySelectorAll(".word")], F = [...hero.querySelectorAll(".z-f")], D = [...hero.querySelectorAll(".z-d")];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, grande = matchMedia("(min-width: 1001px)");
+  const lim = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
+  let g, w = [1, 0, 0], act = 0, p = reduce ? 1 : 0;
+  const medir = () => {
+    const h = hero.getBoundingClientRect(), r = e => { const q = e.getBoundingClientRect(); return { l: q.left - h.left, r: q.right - h.left, t: q.top - h.top, b: q.bottom - h.top }; };
+    const em = parseFloat(getComputedStyle(slot).fontSize), W = 1.36 * em, y0 = r(slot).t, t = r(tel), A = h.width, H = h.height;
+    if (grande.matches) {
+      /* la Z entera. La diagonal no puede pisar el texto: se mira dónde acaban las líneas de debajo de la franja */
+      const ts = [...hero.querySelectorAll("h1 i, .intro, .hero .actions .btn")].map(r).filter(q => q.t > y0), y1 = H - W - Math.max(26, H * .045);
+      const xB = Math.min(A - W * .5, t.r + A * .115), cot = Math.min(...ts.map(q => (xB - q.r - 44) / (Math.min(q.b, y1 + W) - y0)), 1.32);
+      g = { em, W, A, y0, y1, xB, xC: xB - cot * (y1 - y0), partida: false };
+      hero.style.setProperty("--sube", Math.max(0, t.b - y1 + 24).toFixed(0) + "px");     /* la nota del teléfono, justo encima de la franja de abajo */
+    } else {
+      const y1 = t.b + 40, ys = t.t - W * .1;
+      g = { em, W, A, y0, ys, y1, xB: A + W * .55, xC: Math.max(14, A * .07), partida: true };
+    }
+    pintar();
+  };
+  const pintar = () => {
+    const { em, W, A, y0, y1, xB, xC, partida } = g, yA = partida ? g.ys : y0;
+    const dx = xB - xC, dy = y1 - yA, k = Math.tan(Math.atan2(dy, dx) / 2);
+    let a = 0;
+    for (let i = 0; i < 3; i++) {
+      const alto = (.1 + .96 * w[i]) * em, b = a + alto, q = lim(p * 1.16 - i * .08);
+      const n = v => v.toFixed(1), u1 = lim(q / .44), u2 = lim((q - .4) / .32), u3 = lim((q - .68) / .32);
+      const xf = -30 + ((partida ? A + 30 : xB) + 30) * u1, s = partida ? 0 : k;
+      let f = u1 ? `M-30 ${n(y0 + a)}H${n(xf + a * s)}L${n(xf + b * s)} ${n(y0 + b)}H-30z` : "";
+      if (u3) { const xr = xC + (A + 40 - xC) * u3; f += `M${n(xC + a * k)} ${n(y1 + a)}H${n(xr + a * k)}L${n(xr + b * k)} ${n(y1 + b)}H${n(xC + b * k)}z`; }
+      F[i].setAttribute("d", f || "M0 0");
+      D[i].setAttribute("d", u2 ? `M${n(xB + a * k)} ${n(yA + a)}L${n(xB + b * k)} ${n(yA + b)}L${n(xB + b * k - dx * u2)} ${n(yA + b + dy * u2)}L${n(xB + a * k - dx * u2)} ${n(yA + a + dy * u2)}z` : "M0 0");
+      const e = P[i].style; e.transform = `translateY(${n(a)}px)`; e.height = n(alto) + "px"; e.opacity = lim((w[i] - .45) / .4).toFixed(2);
+      a = b + .05 * em;
+    }
+  };
+  /* de una franja a otra */
+  let raf = 0;
+  const cambiar = i => {
+    act = i; cancelAnimationFrame(raf);
+    const de = w.slice(), a = [0, 1, 2].map(k => +(k === i)), t0 = performance.now();
+    const paso = t => { const k = suave(lim((t - t0) / 560)); w = de.map((v, j) => v + (a[j] - v) * k); pintar(); if (k < 1) raf = requestAnimationFrame(paso); };
+    raf = requestAnimationFrame(paso);
+  };
+  medir();
+  addEventListener("resize", medir);
+  if ("ResizeObserver" in window) new ResizeObserver(medir).observe(hero);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
+  if (reduce) return;
+  /* al abrir: la cinta entra por la izquierda y se dobla */
+  const t0 = performance.now(), entrar = t => { p = 1 - (1 - lim((t - t0) / 1150)) ** 2.4; pintar(); if (p < 1) requestAnimationFrame(entrar); };
+  requestAnimationFrame(entrar);
+  let vista = true; new IntersectionObserver(es => { vista = es[es.length - 1].isIntersecting; }).observe(slot);
+  setInterval(() => { if (vista && !document.hidden) cambiar((act + 1) % 3); }, 3000);
+})();
+</script>
+
+<main>
+  <section id="lineas">
+    <div class="wrap"><h2>Tres líneas, una idea.</h2></div>
+    <ul class="lines">
+      <li class="c-a" data-linea="A"><h3>Apps</h3><div><p>Apps para el móvil, rápidas y fáciles de usar.</p></div></li>
+      <li class="c-w" data-linea="W"><h3>Webs</h3><div><p>Páginas y herramientas que funcionan en cualquier dispositivo.</p></div></li>
+      <li class="c-ia" data-linea="IA"><h3>Asistentes con IA</h3><div><p>Automatizan tareas y te ahorran tiempo.</p></div></li>
+    </ul>
+  </section>
+
+  <section id="proyectos">
+    <div class="wrap">
+      <h2>Elige uno y míralo aquí.</h2>
+      <div class="filtro" id="filtro" role="group" aria-label="Filtrar proyectos por tipo" hidden></div>
+    </div>
+    <div class="tabs-scroll" id="tabs-scroll"><div class="tabs" id="tabs" role="tablist" aria-label="Proyectos de ZaidSmart"></div></div>
+    <div class="panels" id="panels"></div>
+    <noscript><div class="wrap"><p class="lead">Activa JavaScript para ver los proyectos, o entra en <a href="zaidmove/index.html">la web de ZaidMove</a>.</p></div></noscript>
+  </section>
+
+  <section class="section" id="contacto">
+    <div class="wrap co-in">
+      <div class="co-iz">
+        <h2>¿Tienes una idea?</h2>
+        <p>Cuéntanos qué necesitas y te respondemos.</p>
+        <a class="gh" href="https://github.com/Zaid-Smart" target="_blank" rel="noopener">Mira qué hacemos en GitHub</a>
+      </div>
+      <form class="brief" id="brief">
+        <div class="opts" role="group" aria-label="¿Qué necesitas?">
+          <button type="button" class="opt" aria-pressed="false" data-asunto="Quiero una app" data-frase="Me gustaría crear una app.">Una app</button>
+          <button type="button" class="opt" aria-pressed="false" data-asunto="Quiero una web" data-frase="Me gustaría crear una web.">Una web</button>
+          <button type="button" class="opt" aria-pressed="false" data-asunto="Quiero un asistente con IA" data-frase="Me gustaría crear un asistente con IA.">Un asistente con IA</button>
+          <button type="button" class="opt" aria-pressed="false" data-asunto="Tengo una idea" data-frase="Tengo una idea, pero aún no sé en qué formato.">Aún no lo sé</button>
+        </div>
+        <label class="sr-only" for="idea">Tu idea</label>
+        <textarea id="idea" rows="3" maxlength="600" placeholder="Tu idea, en una o dos frases (si quieres)"></textarea>
+        <div class="actions">
+          <a class="btn btn-primary" id="mandar" href="mailto:zaidsmart.dev@gmail.com">Abrir mi correo</a>
+          <button class="btn btn-ghost" type="button" id="copiar" aria-live="polite">Copiar correo</button>
+        </div>
+        <span class="correo" id="correo-txt">zaidsmart.dev@gmail.com</span>
+        <p class="nota">Se abre tu correo con el mensaje ya escrito. ¿No se abre? <a id="gmail" href="https://mail.google.com/mail/?view=cm&amp;to=zaidsmart.dev@gmail.com" target="_blank" rel="noopener">Escríbenos desde Gmail</a>. Aquí no se guarda nada.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a href="#top" class="brand"><img src="assets/logo-96.png" alt="" width="28" height="28">ZaidSmart</a>
+    <span>Ideas inteligentes. Soluciones reales.</span>
+    <span>© <span id="year">2026</span> ZaidSmart. Fundada por Zaid. Todos los derechos reservados.</span>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+<script src="proyectos.js"></script>
+<script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const conexion = navigator.connection || {}, pocoDato = !!conexion.saveData || /(^|-)[23]g$/.test(conexion.effectiveType || "");
+  const slug = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+  const frase = s => s.charAt(0) + s.slice(1).toLowerCase();
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const LINEA = { A: "App móvil", W: "Web", IA: "Asistente con IA" };
+  /* el color del panel sale de su línea (Apps, menta; Webs, violeta; IA, ámbar) o de «colores» en proyectos.js: [fondo, letras] */
+  const COLOR = { A: ["#22e3a0", "#07140f"], W: ["#8a3ffc", "#ffffff"], IA: ["#ffb547", "#1c1202"] };
+  const estilo = p => { const [a, b] = p.colores || COLOR[p.linea] || COLOR.A; return `--pc:${esc(a)};--pt:${esc(b)}${p.fondoMovil ? `;--mar-p:${esc(p.fondoMovil)}` : ""}`; };
+
+  /* ===== dibujos de los paneles ===== */
+  const demo = (p, conBotones) => {
+    const slides = p.pantallas.map((s, i) => {
+      /* nada se descarga hasta que el panel está cerca de la pantalla (data-src / data-poster; ver «cargar» más abajo) */
+      const inner = s.video
+        ? `<video muted loop playsinline preload="none"${s.poster ? ` data-poster="${esc(s.poster)}"` : ""}${s.inicio ? ` data-ini="${+s.inicio}"` : ""}${s.fin ? ` data-fin="${+s.fin}"` : ""} data-src="${esc(s.video)}"></video>`
+        : s.frames
+          ? s.frames.map(f => `<img class="fr" data-src="${esc(f)}" alt="" decoding="async">`).join("")
+          : `<img data-src="${esc(s.img)}" alt="" decoding="async">`;
+      return `<div class="slide${i ? "" : " on"}" role="img" aria-label="${esc(s.alt || s.titulo)}"${i ? ' aria-hidden="true"' : ""}>${inner}</div>`;
+    }).join("");
+    /* si el proyecto tiene funciones que controlan el móvil, esas son los botones: no se repiten debajo */
+    const chips = conBotones ? p.pantallas.map((s, i) => `<button type="button" aria-pressed="${i === 0}">${esc(s.titulo)}</button>`).join("") : "";
+    return `<div class="visual demo"><div class="phone">${slides}</div>` +
+      (conBotones ? `<div class="dnav" role="group" aria-label="Pantallas de la app">${chips}</div>` : "") +
+      `<p class="dnota" aria-live="polite"><span></span></p></div>`;
+  };
+  const web = () => `
+    <div class="visual"><div class="browser">
+      <div class="b-bar" aria-hidden="true">zaid-smart.github.io</div>
+      <div class="b-view" role="img" aria-label="Captura de esta misma página, que va bajando sola"><img src="capturas/web/pagina.webp" alt="" loading="lazy" decoding="async"></div>
+    </div><p class="b-nota">Captura real de esta página</p></div>`;
+  const pronto = () => `<div class="visual" aria-hidden="true"><div class="soon">?</div></div>`;
+  const lista = t => t.length > 1 ? t.slice(0, -1).join(", ") + (/^h?i/i.test(t[t.length - 1]) ? " e " : " y ") + t[t.length - 1] : t.join("");
+
+  /* ===== pestañas y paneles, generados desde la lista ===== */
+  const tabsEl = document.getElementById("tabs"), panelsEl = document.getElementById("panels"), scroller = document.getElementById("tabs-scroll");
+  tabsEl.innerHTML = PROYECTOS.map(p => {
+    const id = slug(p.nombre);
+    return `<button type="button" role="tab" class="tab" style="${estilo(p)}" id="t-${id}" aria-controls="panel-${id}" aria-selected="false" tabindex="-1">${esc(p.nombre)}</button>`;
+  }).join("");
+  const feat = ([t, d, n, ic]) => {
+    const marca = ic ? `<span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-${esc(ic)}"/></svg></span>` : `<i class="bu" aria-hidden="true"></i>`;
+    const dentro = `${marca}<span class="tx"><span class="ft">${esc(t)}</span><span class="fd">${esc(d)}</span></span>`;
+    return n === undefined
+      ? `<li><div class="feat">${dentro}</div></li>`
+      : `<li><button type="button" class="feat" data-pantalla="${n}" aria-pressed="false">${dentro}</button></li>`;
+  };
+  panelsEl.innerHTML = PROYECTOS.map(p => {
+    const id = slug(p.nombre), interactivo = p.funciones && p.funciones.some(f => f[2] !== undefined);
+    const visual = p.visual === "demo" && p.pantallas ? demo(p, !interactivo) : p.visual === "web" ? web() : p.visual === "pronto" ? pronto()
+      : p.imagen ? `<div class="visual"><div class="phone"><img src="${esc(p.imagen)}" alt="" loading="lazy"></div></div>` : "";
+    return `<article class="panel${visual ? "" : " solo"}${visual && interactivo ? " inter" : ""}${p.fondo ? " con-fondo" : ""}" style="${estilo(p)}" role="tabpanel" id="panel-${id}" aria-labelledby="t-${id}" tabindex="0" hidden>` +
+      (p.fondo ? `<img class="p-fondo" src="${esc(p.fondo)}" alt="" loading="lazy" decoding="async">` : "") +
+      `<div class="wrap p-in"><div class="p-tx">` +
+      `<p class="p-meta">${p.proximamente ? esc(frase(p.estado)) : `${esc(LINEA[p.linea] || p.linea)}, ${esc(p.estado.toLowerCase())}`}</p>` +
+      `<h3 class="p-title">${esc(p.nombre)}</h3><p class="p-lead">${esc(p.texto || p.resumen)}</p>` +
+      (p.web ? `<div class="p-actions"><a class="btn btn-primary" href="${esc(p.web[1])}">${esc(p.web[0])} <span class="arrow" aria-hidden="true">→</span></a></div>` : "") +
+      (p.medidor ? `<div class="medidor" id="medidor" hidden></div>` : "") +
+      (interactivo ? `<p class="hint">Toca una función y mírala en el móvil.</p>` : "") +
+      (p.funciones ? `<ul class="feats">${p.funciones.map(feat).join("")}</ul>` : "") +
+      (interactivo ? `<p class="feat-desc" aria-live="polite"></p>` : "") +
+      (p.tecnologias ? `<p class="stack">Hecha con ${esc(lista(p.tecnologias))}.</p>` : "") +
+      (p.enlace ? `<a class="p-link" href="${esc(p.enlace[1])}">${esc(p.enlace[0])}</a>` : "") +
+      `</div>${visual}</div></article>`;
+  }).join("");
+
+  const tabs = [...tabsEl.querySelectorAll(".tab")], panels = [...panelsEl.querySelectorAll(".panel")];
+  let cur = 0;
+
+  /* filtro por tipo (Todos / Apps / Webs / IA): solo sale cuando ya hay bastantes proyectos */
+  const FILTRO_DESDE = 5;
+  const reales = PROYECTOS.filter(p => !p.proximamente);
+  const hayFiltro = reales.length >= FILTRO_DESDE;
+  const filtroEl = document.getElementById("filtro");
+  let filtro = "";
+  const visible = k => !filtro || (PROYECTOS[k].linea === filtro && !PROYECTOS[k].proximamente);
+  const NOMBRE_LINEA = { A: "Apps", W: "Webs", IA: "Asistentes con IA" };
+  const setFiltro = (v, elegir = true) => {
+    filtro = v;
+    tabs.forEach((t, k) => { t.hidden = !visible(k); });
+    filtroEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.f === v)));
+    scroller.scrollLeft = 0;
+    if (elegir && !visible(cur)) select(PROYECTOS.findIndex((_, k) => visible(k)));
+  };
+  if (hayFiltro) {
+    const lineas = ["A", "W", "IA"].filter(l => reales.some(p => p.linea === l));
+    filtroEl.innerHTML = [["", "Todos", reales.length], ...lineas.map(l => [l, NOMBRE_LINEA[l], reales.filter(p => p.linea === l).length])]
+      .map(([f, t, n]) => `<button type="button" class="opt" data-f="${f}" aria-pressed="${f === ""}">${esc(t)}<small>${n}</small></button>`).join("");
+    filtroEl.hidden = false;
+    filtroEl.addEventListener("click", e => { const b = e.target.closest("button"); if (b) setFiltro(b.dataset.f); });
+  }
+
+  function select(i, { focus = false, hash = true, animate = true, center = false } = {}) {
+    i = (i + tabs.length) % tabs.length;
+    if (!visible(i)) setFiltro("", false);     /* si piden uno que el filtro oculta, se quita el filtro */
+    const changed = i !== cur;
+    cur = i;
+    tabs.forEach((t, k) => { t.setAttribute("aria-selected", k === i); t.tabIndex = k === i ? 0 : -1; panels[k].hidden = k !== i; });
+    if (changed && animate && !reduce) { panels[i].classList.remove("in"); void panels[i].offsetWidth; panels[i].classList.add("in"); }
+    if (center) scroller.scrollTo({ left: tabs[i].offsetLeft - (scroller.clientWidth - tabs[i].offsetWidth) / 2, behavior: reduce ? "auto" : "smooth" });
+    if (focus) tabs[i].focus();
+    if (hash) history.replaceState(history.state, "", "#p-" + slug(PROYECTOS[i].nombre));
+  }
+  tabs.forEach((t, i) => t.addEventListener("click", () => select(i, { center: true })));
+  tabsEl.addEventListener("keydown", e => {
+    const ver = tabs.map((_, k) => k).filter(visible), pos = ver.indexOf(cur);
+    const k = { ArrowRight: ver[(pos + 1) % ver.length], ArrowLeft: ver[(pos - 1 + ver.length) % ver.length], Home: ver[0], End: ver[ver.length - 1] }[e.key];
+    if (k === undefined) return;
+    e.preventDefault(); select(k, { focus: true, center: true });
+  });
+  /* la dirección #p-nombre abre ese proyecto. A propósito no coincide con el id del panel: si no, Safari saltaría a él al volver atrás */
+  const fromHash = () => PROYECTOS.findIndex(p => "p-" + slug(p.nombre) === location.hash.slice(1));
+  const verProyectos = () => document.getElementById("proyectos").scrollIntoView();
+  const first = fromHash();
+  select(first >= 0 ? first : 0, { hash: false, animate: false });
+  if (first >= 0 && !(history.state && "y" in history.state)) requestAnimationFrame(verProyectos);       /* solo si se llega por un enlace: al volver o recargar, site.js te deja donde estabas */
+  addEventListener("hashchange", () => { const i = fromHash(); if (i >= 0) { select(i, { hash: false, center: true }); verProyectos(); } });
+  document.addEventListener("click", e => { const a = e.target.closest('a[href^="#p-"]'); if (a && a.hash === location.hash) verProyectos(); });       /* un enlace a un proyecto que ya está abierto */
+
+  /* ===== móvil de la app: pantallas, bus en movimiento y funciones que lo controlan ===== */
+  panels.forEach((panel, n) => {
+    const p = PROYECTOS[n], root = panel.querySelector(".demo");
+    if (!root) return;
+    const PA = p.pantallas;
+    const slides = [...root.querySelectorAll(".slide")], chips = [...root.querySelectorAll(".dnav button")];
+    const feats = [...panel.querySelectorAll("button.feat")], nota = root.querySelector(".dnota span"), desc = panel.querySelector(".feat-desc");
+    const frames = slides.map(s => [...s.querySelectorAll(".fr")]), videos = slides.map(s => s.querySelector("video"));
+    const fidx = slides.map(() => 0);
+    let cur = 0, user = false, vis = false, over = false, ftimer, atimer, z = 1, featEl = null, cerca = false;
+
+    /* pide el vídeo y la carátula de una pantalla (solo la primera vez). Con ahorro de datos o red lenta, solo la carátula */
+    const cargar = k => {
+      const s = slides[k]; if (!s) return;
+      s.querySelectorAll("[data-src]").forEach(el => {
+        if (el.dataset.poster) { el.poster = el.dataset.poster; el.style.background = `url(${el.dataset.poster}) 0 0/100% 100%`; el.removeAttribute("data-poster"); }
+        if (el.tagName === "VIDEO") { if (pocoDato || reduce) return; el.preload = "metadata"; }
+        el.src = el.dataset.src; el.removeAttribute("data-src");
+      });
+    };
+    const cargarVecinas = () => { if (cerca) { cargar(cur); cargar((cur + 1) % slides.length); } };
+    /* se empieza a pedir cuando falta ~600 px para verlo (antes de ver el hueco vacío, pero sin gastar datos al abrir la página) */
+    new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { cerca = true; o.disconnect(); cargarVecinas(); } }, { rootMargin: "600px 0px" }).observe(root);
+
+    frames.forEach((fs, k) => { if (fs.length) { fidx[k] = reduce ? fs.length >> 1 : 0; fs[fidx[k]].classList.add("on"); } });
+    /* recorte del vídeo sin programas: vuelve a "inicio" al llegar a "fin" */
+    videos.forEach(v => {
+      if (!v) return;
+      const ini = +v.dataset.ini || 0, fin = +v.dataset.fin || 0;
+      if (ini) v.addEventListener("loadedmetadata", () => { v.currentTime = ini; });
+      if (fin) v.addEventListener("timeupdate", () => { if (v.currentTime >= fin) v.currentTime = ini; });
+    });
+    const stepFrames = k => {
+      const fs = frames[k], prev = fs[fidx[k]];
+      fidx[k] = (fidx[k] + 1) % fs.length;
+      const next = fs[fidx[k]];
+      next.style.zIndex = ++z;
+      next.classList.add("on");
+      setTimeout(() => { if (prev !== next) prev.classList.remove("on"); }, 500);
+    };
+    const runMedia = () => {
+      clearInterval(ftimer);
+      const run = vis && !document.hidden;
+      if (run) { cerca = true; cargar(cur); }
+      videos.forEach((v, k) => { if (!v) return; if (run && !reduce && k === cur && v.getAttribute("src")) v.play().catch(() => {}); else v.pause(); });
+      if (run && !reduce && frames[cur].length > 1) ftimer = setInterval(() => stepFrames(cur), 450);
+    };
+    const runAuto = () => {
+      clearTimeout(atimer);
+      if (vis && !document.hidden && !reduce && !pocoDato && !user && !over) atimer = setTimeout(() => show((cur + 1) % slides.length), PA[cur].dur || 4800);
+    };
+    function show(i, byUser, from) {
+      if (byUser) user = true;
+      cur = i;
+      slides.forEach((s, k) => { s.classList.toggle("on", k === i); s.setAttribute("aria-hidden", k !== i); });
+      chips.forEach((c, k) => c.setAttribute("aria-pressed", k === i));
+      /* solo UNA función queda marcada: la que se ha tocado o, si no, la primera de esa pantalla */
+      const delaPantalla = feats.filter(f => +f.dataset.pantalla === i);
+      featEl = delaPantalla.includes(from) ? from : delaPantalla.includes(featEl) ? featEl : delaPantalla[0] || null;
+      feats.forEach(f => f.setAttribute("aria-pressed", f === featEl));
+      nota.textContent = PA[i].nota || "";
+      if (desc) desc.textContent = featEl ? featEl.querySelector(".fd").textContent : "";
+      cargarVecinas();
+      runMedia(); runAuto();
+    }
+    chips.forEach((c, k) => c.addEventListener("click", () => show(k, true)));
+    /* en móvil, al tocar una función, la página deja a la vista los botones Y el teléfono (los botones van encima). Si caben juntos, los centra;
+       si no, deja los botones justo debajo del menú fijo y se ve todo el teléfono que cabe. Si ya se ve casi todo, no mueve nada */
+    const verTelefono = () => {
+      if (!matchMedia("(max-width: 1000px)").matches) return;
+      const nb = document.getElementById("nav").getBoundingClientRect().bottom, ph = root.querySelector(".phone") || root, r = ph.getBoundingClientRect();
+      const fl = panel.querySelector(".feats"), arribaBotones = fl && fl.offsetParent ? fl.getBoundingClientRect().top : r.top;
+      const arriba = Math.min(arribaBotones, r.top - 11), abajo = r.bottom + 11, total = abajo - arriba, libre = innerHeight - nb;
+      const visto = Math.max(0, Math.min(abajo, innerHeight) - Math.max(r.top, nb)) / r.height;
+      if (arriba >= nb + 2 && visto >= .72 && (total > libre - 16 || abajo <= innerHeight - 2)) return;
+      const margen = total <= libre - 16 ? Math.max(8, (libre - total) / 2) : 8;
+      scrollTo({ top: Math.max(0, scrollY + arriba - nb - margen), behavior: reduce ? "auto" : "smooth" });
+    };
+    feats.forEach(f => f.addEventListener("click", () => { show(+f.dataset.pantalla, true, f); verTelefono(); }));
+    root.addEventListener("pointerenter", () => { over = true; runAuto(); });
+    root.addEventListener("pointerleave", () => { over = false; runAuto(); });
+    document.addEventListener("visibilitychange", () => { runMedia(); runAuto(); });
+    new IntersectionObserver(es => { vis = es[es.length - 1].isIntersecting; runMedia(); runAuto(); }, { threshold: .25 }).observe(root);
+    show(0);
+  });
+
+  /* ===== «Esta web»: lo que ha pesado y tardado de verdad en el aparato de quien mira ===== */
+  (() => {
+    const m = document.getElementById("medidor"); if (!m || !performance.getEntriesByType) return;
+    const medir = () => setTimeout(() => {
+      const nav = performance.getEntriesByType("navigation")[0]; if (!nav || !nav.loadEventEnd) return;
+      const pesan = [nav, ...performance.getEntriesByType("resource").filter(r => r.startTime < nav.loadEventEnd && !/\.mp4/.test(r.name))];
+      const kb = pesan.reduce((s, r) => s + (r.encodedBodySize || 0), 0) / 1024, seg = (nav.loadEventEnd - nav.startTime) / 1000;
+      if (kb < 20 || seg <= 0) return;                       /* si el navegador no da los datos, no se enseña nada */
+      const es = (v, d) => v.toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
+      m.innerHTML = `<div><b>${es(kb, 0)} KB</b><span>ha pesado abrirla</span></div><div><b>${es(seg, seg < 10 ? 1 : 0)} s</b><span>ha tardado en tu ${matchMedia("(pointer: coarse)").matches ? "móvil" : "ordenador"}</span></div>`;
+      m.hidden = false;
+    }, 60);
+    if (document.readyState === "complete") medir(); else addEventListener("load", medir);
+  })();
+
+  /* ===== etiqueta de la portada y enlaces de «Qué hacemos»: llevan directo al proyecto ===== */
+  const p0 = PROYECTOS.find(p => p.destacado) || PROYECTOS[0];
+  if (p0) {
+    const chip = document.getElementById("chip"), tel = document.getElementById("hv-tel");
+    chip.innerHTML = `${esc(p0.nombre)}<span>${esc(frase(p0.estado))} <span class="arrow" aria-hidden="true" style="display:inline-block">→</span></span>`;
+    const ir = p0.web ? p0.web[1] : "#p-" + slug(p0.nombre);
+    chip.href = ir; tel.href = ir;
+  }
+  document.querySelectorAll(".lines li[data-linea]").forEach(li => {
+    const cont = li.lastElementChild;
+    /* solo enlaza a proyectos que ya existen; si la línea aún no tiene ninguno, pone «Próximamente» */
+    const mios = PROYECTOS.map((p, k) => k).filter(k => PROYECTOS[k].linea === li.dataset.linea && !PROYECTOS[k].proximamente);
+    if (!mios.length) {
+      const s = document.createElement("span");
+      s.className = "l-soon"; s.textContent = "Próximamente";
+      cont.appendChild(s);
+      return;
+    }
+    const i = mios[0], p = PROYECTOS[i], varios = mios.length > 1;
+    const a = document.createElement("a");
+    a.className = "l-go";
+    a.textContent = varios ? `Ver los ${mios.length} proyectos` : p.cta || `Ver ${p.nombre}`;
+    /* un solo proyecto con web propia: el enlace lleva allí. Si hay varios, se abren aquí (filtrados por tipo si hay filtro) */
+    if (p.web && !varios) a.href = p.web[1];
+    else {
+      a.href = "#proyectos";
+      a.addEventListener("click", e => {
+        e.preventDefault();
+        if (varios && hayFiltro) setFiltro(li.dataset.linea, false);
+        select(i, { center: true }); verProyectos();
+      });
+    }
+    cont.appendChild(a);
+  });
+
+  /* ===== teléfono de la portada: la carátula va en el HTML; el vídeo se pide cuando la página ya ha cargado (nunca con ahorro de datos,
+     red lenta o movimiento reducido) y solo corre mientras se ve ===== */
+  (() => {
+    const v = document.querySelector("#hero-visual video"); if (!v || reduce || pocoDato) return;
+    let visto = false;
+    const mover = () => { if (visto && !document.hidden && v.getAttribute("src")) v.play().catch(() => {}); else v.pause(); };
+    const fin = +v.dataset.fin || 0;
+    if (fin) v.addEventListener("timeupdate", () => { if (v.currentTime >= fin) v.currentTime = 0; });
+    new IntersectionObserver(es => { visto = es[es.length - 1].isIntersecting; mover(); }, { threshold: .2 }).observe(v);
+    document.addEventListener("visibilitychange", mover);
+    const luego = () => setTimeout(() => { v.src = v.dataset.src; v.preload = "metadata"; mover(); }, 500);
+    if (document.readyState === "complete") luego(); else addEventListener("load", luego);
+  })();
+
+  /* ===== constructor de mensaje: el botón es un enlace «mailto:» que se rehace al elegir o escribir ===== */
+  const opts = [...document.querySelectorAll("#brief .opt")], idea = document.getElementById("idea"), mandar = document.getElementById("mandar"), gmail = document.getElementById("gmail");
+  document.getElementById("correo-txt").textContent = CORREO;
+  const armar = () => {
+    const o = opts.find(b => b.getAttribute("aria-pressed") === "true");
+    const texto = idea.value.trim();
+    const cuerpo = ["Hola ZaidSmart,", "", o ? o.dataset.frase : "Tengo una idea.", ...(texto ? ["", texto] : []), "", "Un saludo."].join("\r\n");
+    const asunto = encodeURIComponent(o ? o.dataset.asunto : "Tengo una idea"), cuerpoU = encodeURIComponent(cuerpo);
+    mandar.href = `mailto:${CORREO}?subject=${asunto}&body=${cuerpoU}`;
+    gmail.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CORREO)}&su=${asunto}&body=${cuerpoU}`;
+  };
+  opts.forEach(b => b.addEventListener("click", () => {
+    const antes = b.getAttribute("aria-pressed") === "true";
+    opts.forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", String(!antes));
+    armar();
+  }));
+  idea.addEventListener("input", armar);
+  document.getElementById("brief").addEventListener("submit", e => e.preventDefault());
+  armar();
+})();
+</script>
+</body>
+</html>

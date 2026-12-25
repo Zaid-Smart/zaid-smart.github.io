@@ -179,10 +179,10 @@
     }));
     $('olvido').addEventListener('click', async () => {
       const c = correoDe(usuario), b = $('olvido'); if (!esCorreo(c)) return dice($('fallo'), 'Escribe arriba tu correo y vuelve a pulsar.', usuario);
-      b.disabled = true; dice($('fallo'), '');
+      const antes = b.textContent; b.disabled = true; b.textContent = 'Un momento…'; dice($('fallo'), '');      // nuestro correo tarda unos 4 segundos en salir
       // Primero, nuestro correo. Si no sale, el automático de Google, que suele caer en spam. Si esa cuenta no existe, se dice lo mismo.
       const [mal, spam] = await cartero('olvido', { correo: c }).then(() => ['', 'Si no lo ves, mira en spam.'], (x) => x.clase === 'muchos' ? ['Ya te hemos mandado varios. Mira en spam o espera una hora.'] : correoClave(c).then(() => ['', 'Mira en spam: suele caer ahí.'], (e) => [e.clase === 'mal' ? '' : DICE[e.clase] || DICE.otro, 'Mira en spam: suele caer ahí.']));
-      dice($('fallo'), mal || `Si ${c} tiene acceso, le acaba de llegar un correo para poner su contraseña. El enlace dura una hora. ${spam}`, null, !mal);
+      b.textContent = antes; dice($('fallo'), mal || `Si ${c} tiene acceso, le acaba de llegar un correo para poner su contraseña. El enlace dura una hora. ${spam}`, null, !mal);
       setTimeout(() => { b.disabled = false; }, 8000);
     });
 
